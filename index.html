@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="theme-color" content="#0b1219"><link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<script src="lsb.js?v=6"></script>
+<script src="lsb.js?v=7"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>LSBoat</title>
@@ -133,7 +133,7 @@ details.sub summary{cursor:pointer;color:#9fb4c6;font-size:13px;margin-top:10px}
  <h2>Ajustes</h2>
  <div class="row"><label>Força da direção</label><select id="mDir"><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70">70%</option><option value="80">80%</option><option value="100">100%</option></select></div>
  <div class="row"><label>Motor montado na</label><select id="mMount"><option value="proa">Proa</option><option value="popa">Popa (invertido)</option></select></div>
- <div class="row end"><small id="mState">—</small><button id="mSave" class="primary">Salvar</button></div>
+ <div class="row end"><small id="mState">—</small><button id="alignBtn">Alinhar direção</button><button id="mSave" class="primary">Salvar</button></div>
  <div class="sep"></div>
  <div class="row"><label>Potência máxima no manual</label><select id="manCap"><option value="100">100%</option><option value="90">90%</option><option value="85">85%</option></select></div>
  <div class="row end"><small id="manCapState">Limite atual: —</small><button id="manCapSave" class="primary">Salvar</button></div>
@@ -539,5 +539,13 @@ document.getElementById('gReset').onclick=()=>{try{gMaxV=0}catch(e){};const m=do
 setInterval(()=>{const c=(a,b)=>{const x=document.getElementById(a),y=document.getElementById(b);if(x&&y)y.textContent=x.textContent};
  c('kSpeed','sPow');c('kGps','sGps');c('gMax','sMax');},300);
 })();
+</script>
+
+<script>
+document.getElementById('alignBtn').onclick=async()=>{
+ if(!confirm('Use o controle para deixar a rabeta apontando para a FRENTE do caiaque (alinhada com a proa). Já está reta?'))return;
+ try{const r=await fetch('/auto/center',{method:'POST'});const t=await r.text();let m=t;try{const j=JSON.parse(t);m=j.msg||j.error||(j.ok?'':t)}catch(e){}
+  alert(r.ok&&!/falha|pare|solte|sem/i.test(m)?'Direção alinhada. A frente do caiaque agora é a posição atual da rabeta.':'Não foi possível alinhar: '+(m||'tente de novo'));}catch(e){alert('Sem conexão com a central.')}
+};
 </script>
 </body></html>
