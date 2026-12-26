@@ -44,24 +44,26 @@ async function auto(){if(!navigator.bluetooth){st('nobt');return}
 function ui(){const b=document.getElementById('lsbBle');if(!b)return;const s=L.state;b.className='lsbb '+s;
  const t={off:['Conectar ao LSBoat','Ligue a central e fique perto dela. Na primeira vez o celular pede o PIN: <b>123456</b>.'],
   conn:['Conectando…','Aguarde.'],reconn:['Reconectando ao LSBoat…','Fique perto da central. Se não voltar, toque em Conectar.'],
+  skip:['Sem conexão com a central','Toque para conectar'],
   nobt:['Bluetooth indisponível','Abra este app no <b>Google Chrome</b> do Android, com o Bluetooth ligado.'],on:['','']}[s]||['',''];
  b.querySelector('h3').textContent=t[0];b.querySelector('p').innerHTML=t[1];}
 document.addEventListener('DOMContentLoaded',()=>{
  const st_=document.createElement('style');st_.textContent=`
 .lsbb{position:fixed;z-index:99999;left:0;right:0;font:15px system-ui,Roboto,sans-serif;color:#e9f1f7}
 .lsbb.off,.lsbb.nobt,.lsbb.conn{inset:0;background:#0b1219f2;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center}
-.lsbb.reconn{top:0;background:#7a4a12;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.lsbb.reconn,.lsbb.skip{top:0;background:#7a4a12;padding:10px 14px;display:flex;align-items:center;gap:10px}
 .lsbb.on{display:none}
 .lsbb .lg{font:italic 900 46px system-ui;background:linear-gradient(90deg,#7ee8d0,#58b7ff);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:6px}
-.lsbb.reconn .lg,.lsbb.reconn p{display:none}
-.lsbb h3{margin:8px 0;font-size:20px}.lsbb.reconn h3{flex:1;font-size:14px;margin:0}
+.lsbb.reconn .lg,.lsbb.reconn p,.lsbb.skip .lg,.lsbb.skip p{display:none}.lsbb.skip{background:#22313f}
+.lsbb .sk{margin-top:10px;background:none;border:0;color:#9fb4c6;text-decoration:underline;font:600 15px system-ui;padding:10px}.lsbb.reconn .sk,.lsbb.skip .sk,.lsbb.conn .sk{display:none}
+.lsbb h3{margin:8px 0;font-size:20px}.lsbb.reconn h3,.lsbb.skip h3{flex:1;font-size:14px;margin:0}
 .lsbb p{color:#9fb4c6;max-width:320px;line-height:1.45}
 .lsbb button{margin-top:16px;padding:16px 26px;border-radius:16px;border:1px solid #2bb79f;background:linear-gradient(180deg,#1f9b86,#167a6a);color:#fff;font:800 17px system-ui}
-.lsbb.reconn button{margin:0;padding:8px 12px;font-size:13px}.lsbb.conn button,.lsbb.nobt button{display:none}
+.lsbb.reconn button,.lsbb.skip button{margin:0;padding:8px 12px;font-size:13px}.lsbb.conn button,.lsbb.nobt button:not(.sk){display:none}
 #lsbMap{position:fixed;inset:0;z-index:9000;border:0;width:100%;height:100%;background:#0b1219}`;
  document.head.appendChild(st_);
- const b=document.createElement('div');b.id='lsbBle';b.className='lsbb off';b.innerHTML='<div class="lg">LSBoat</div><h3></h3><p></p><button type="button">Conectar</button>';
- document.body.appendChild(b);b.querySelector('button').onclick=()=>L.connect();ui();
+ const b=document.createElement('div');b.id='lsbBle';b.className='lsbb off';b.innerHTML='<div class="lg">LSBoat</div><h3></h3><p></p><button type="button">Conectar</button><button type="button" class="sk">Ver o app sem conectar</button>';
+ document.body.appendChild(b);b.querySelector('button').onclick=()=>L.connect();b.querySelector('.sk').onclick=()=>st('skip');ui();
  /* links do painel */
  document.addEventListener('click',async e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href');
   if(h==='/mapa'){e.preventDefault();L.openMap();}
