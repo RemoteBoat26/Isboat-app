@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="theme-color" content="#0b1219"><link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<script src="lsb.js?v=7"></script>
+<script src="lsb.js?v=8"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>LSBoat</title>
@@ -77,6 +77,8 @@ main{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:8px 1
 .chips.c3{grid-template-columns:repeat(3,1fr);margin-top:12px}
 .foot{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.foot .btn{margin:0;display:flex;align-items:center;justify-content:center;font-size:13px;padding:10px 8px;min-height:46px}.foot small{grid-column:1/3;margin-top:2px}
 details.sub summary{cursor:pointer;color:#9fb4c6;font-size:13px;margin-top:10px}
+
+.alg{margin-top:4px;padding:9px;border-color:#b98a2c;color:#ffcf6e;font-size:13px}.alg.ok{border-color:#2bb79f;color:#7ee8d0}
 </style></head><body><main>
 <header class="top">
  <div class="brand">LSBoat<span>ÂNCORA GPS</span></div>
@@ -126,6 +128,7 @@ details.sub summary{cursor:pointer;color:#9fb4c6;font-size:13px;margin-top:10px}
  <p id="rState" class="heroI" style="margin:8px 0 2px">—</p>
  <div class="two"><button id="rRec">● Gravar rota</button><button id="rClr">Apagar rota</button></div>
  <div class="two"><label class="mini">Velocidade inicial<select id="rDuty"><option value="30">30%</option><option value="40" selected>40%</option><option value="50">50%</option><option value="60">60%</option><option value="70">70%</option></select></label><label class="mini">No fim<select id="rEnd"><option value="0">Ancorar no fim</option><option value="1">Repetir (loop)</option><option value="2">Parar</option></select></label></div>
+ <button id="alignBtn" class="wide alg">⟂ Alinhar direção</button>
  <div class="two"><a class="btn" href="/mapa">🗺 Mapa</a><button id="rGo" class="primary">▶ Seguir rota</button></div>
  <details class="sub"><summary>Como funciona</summary><small class="hint">Grave andando com o motor (um ponto a cada 3 m) ou desenhe no mapa. Para seguir, fique a menos de 20 m da rota.<br><b>Durante a rota o sistema só vira o motor; a velocidade é sua:</b> + / − ajustam 5%, BOOST potência máxima. ÂNCORA ancora ali e, apertando de novo, continua a rota. LIGA/DESLIGA volta ao manual (para retomar a rota, use este botão Seguir). ◀ ▶ não fazem nada durante a rota. O sistema não enxerga obstáculos: fique atento.</small></details>
 </section></div>
@@ -133,7 +136,7 @@ details.sub summary{cursor:pointer;color:#9fb4c6;font-size:13px;margin-top:10px}
  <h2>Ajustes</h2>
  <div class="row"><label>Força da direção</label><select id="mDir"><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70">70%</option><option value="80">80%</option><option value="100">100%</option></select></div>
  <div class="row"><label>Motor montado na</label><select id="mMount"><option value="proa">Proa</option><option value="popa">Popa (invertido)</option></select></div>
- <div class="row end"><small id="mState">—</small><button id="alignBtn">Alinhar direção</button><button id="mSave" class="primary">Salvar</button></div>
+ <div class="row end"><small id="mState">—</small><button id="mSave" class="primary">Salvar</button></div>
  <div class="sep"></div>
  <div class="row"><label>Potência máxima no manual</label><select id="manCap"><option value="100">100%</option><option value="90">90%</option><option value="85">85%</option></select></div>
  <div class="row end"><small id="manCapState">Limite atual: —</small><button id="manCapSave" class="primary">Salvar</button></div>
@@ -478,7 +481,7 @@ setInterval(()=>{if(Date.now()-last>3500){q('hero').className='hero off';q('cMod
 let rPts=[],rVer=-1;
 async function rPost(u){try{const r=await fetch(u,{method:'POST'});if(!r.ok)alert(await r.text());}catch(e){alert('Sem conexão')}}
 q('rRec').onclick=()=>rPost('/route/rec?on='+(window.rRecOn?'0':'1'));
-q('rGo').onclick=()=>rPost('/route/go?duty='+q('rDuty').value+'&end='+q('rEnd').value);
+q('rGo').onclick=async()=>{if(!window.lsbAligned&&!(await lsbAlign(true)))return;rPost('/route/go?duty='+q('rDuty').value+'&end='+q('rEnd').value);};
 try{const d=localStorage.getItem('rDuty'),e=localStorage.getItem('rEnd');if(d)q('rDuty').value=d;if(e)q('rEnd').value=e;}catch(e){}
 q('rDuty').onchange=()=>{try{localStorage.setItem('rDuty',q('rDuty').value)}catch(e){}};q('rEnd').onchange=()=>{try{localStorage.setItem('rEnd',q('rEnd').value)}catch(e){}};
 q('rClr').onclick=()=>{if(confirm('Apagar a rota gravada?'))rPost('/route/clear');};
@@ -542,10 +545,15 @@ setInterval(()=>{const c=(a,b)=>{const x=document.getElementById(a),y=document.g
 </script>
 
 <script>
-document.getElementById('alignBtn').onclick=async()=>{
- if(!confirm('Use o controle para deixar a rabeta apontando para a FRENTE do caiaque (alinhada com a proa). Já está reta?'))return;
- try{const r=await fetch('/auto/center',{method:'POST'});const t=await r.text();let m=t;try{const j=JSON.parse(t);m=j.msg||j.error||(j.ok?'':t)}catch(e){}
-  alert(r.ok&&!/falha|pare|solte|sem/i.test(m)?'Direção alinhada. A frente do caiaque agora é a posição atual da rabeta.':'Não foi possível alinhar: '+(m||'tente de novo'));}catch(e){alert('Sem conexão com a central.')}
-};
+window.lsbAligned=false;
+async function lsbAlign(forRoute){
+ if(!confirm((forRoute?'Antes de seguir a rota, alinhe a direção.\n\n':'')+'Use o controle para deixar a rabeta apontando para a FRENTE do caiaque (alinhada com a proa). Já está reta?'))return false;
+ try{const r=await fetch('/auto/center',{method:'POST'});const t=await r.text();
+  if(r.ok){window.lsbAligned=true;alignShow();if(!forRoute)alert('Direção alinhada. Pode seguir a rota.');return true;}
+  alert('Não foi possível alinhar: '+t);return false;}catch(e){alert('Sem conexão com a central.');return false;}}
+function alignShow(){const b=document.getElementById('alignBtn');if(!b)return;b.classList.toggle('ok',!!window.lsbAligned);b.textContent=window.lsbAligned?'✓ Direção alinhada (toque para alinhar de novo)':'⟂ Alinhar direção (obrigatório para a rota)';}
+document.getElementById('alignBtn').onclick=()=>lsbAlign(false);
+(function(){const u=window.lsbUpdate;window.lsbUpdate=function(s){try{if(s&&typeof s.aligned==='boolean'){window.lsbAligned=s.aligned;alignShow();}}catch(e){}return u.apply(this,arguments)};})();
+alignShow();
 </script>
 </body></html>

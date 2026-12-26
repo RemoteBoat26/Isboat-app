@@ -118,7 +118,12 @@ $('bSave').onclick=async()=>{if(dpts.length<2){alert('Marque pelo menos 2 pontos
  try{const r=await fetch('/route/set',{method:'POST',headers:{'Content-Type':'text/plain'},body:out.map(p=>p[0].toFixed(7)+','+p[1].toFixed(7)).join(';')});
   if(!r.ok){alert(await r.text());return;}endDraw();routeVer=-1;poll();}catch(e){alert('Sem conexão');}};
 $('bGo').onclick=async()=>{let du='40',en='0';try{du=localStorage.getItem('rDuty')||du;en=localStorage.getItem('rEnd')||en;}catch(e){}
- try{const r=await fetch('/route/go?duty='+du+'&end='+en,{method:'POST'});if(!r.ok)alert(await r.text());}catch(e){alert('Sem conexão');}};
+ try{let r=await fetch('/route/go?duty='+du+'&end='+en,{method:'POST'});
+  if(!r.ok){const t=await r.text();
+   if(t.indexOf('ALINHAR')===0){if(!confirm('Antes de seguir a rota, alinhe a direção.\n\nUse o controle para deixar a rabeta apontando para a FRENTE do caiaque. Já está reta?'))return;
+    const a=await fetch('/auto/center',{method:'POST'});if(!a.ok){alert('Não foi possível alinhar: '+await a.text());return;}
+    r=await fetch('/route/go?duty='+du+'&end='+en,{method:'POST'});if(!r.ok)alert(await r.text());}
+   else alert(t);}}catch(e){alert('Sem conexão');}};
 
 // V10.1: busca de lugares (OpenStreetMap / Nominatim) - precisa de internet no celular
 let sMark=null;
