@@ -1,0 +1,110 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>LSBoat · Mapa</title>
+<script>(function(){const P=window.parent,OF=window.fetch.bind(window);
+window.fetch=function(i,o){const u=typeof i==='string'?i:(i&&i.url)||'';if(u.charAt(0)==='/'&&u.charAt(1)!=='/'&&P&&P.LSB)return P.LSB.fetch(u,o);return OF(i,o)};})();</script>
+<link rel="stylesheet" href="leaflet.css"><script src="leaflet.js"></script>
+<style>html,body{margin:0;height:100%;background:#0b1219;color:#e9f1f7;font:15px system-ui,-apple-system,Roboto,sans-serif}
+#map{position:absolute;inset:0;background:#0b1219}
+.bar{position:absolute;left:8px;right:8px;z-index:1000;display:flex;gap:6px}.top{top:8px}.bot{bottom:14px}
+button{flex:1;padding:13px 6px;border-radius:12px;border:1px solid #33506a;background:#152230ee;color:#e9f1f7;font:700 14px system-ui;-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.45}.pri{background:#1c8f7cee;border-color:#2bb79f}.red{background:#a52a34ee;border-color:#ff8089}
+#msg{position:absolute;top:62px;left:8px;right:8px;z-index:1000;background:#0b1219d9;padding:9px 11px;border-radius:12px;font-size:13px;line-height:1.35;border:1px solid #273747}
+.leaflet-control-attribution{font-size:10px}
+#hud{position:absolute;left:8px;bottom:84px;z-index:1000;display:flex;gap:6px}#hud div{background:#0b1219e0;border:1px solid #273747;border-radius:12px;padding:6px 10px;min-width:78px;text-align:center}#hud small{display:block;font-size:10px;letter-spacing:1px;color:#8fa6b9;text-transform:uppercase}#hud b{display:block;font-size:22px;line-height:1.1}#hud i{display:block;font-style:normal;font-size:11px;color:#9fb4c6}
+.boat{width:34px;height:34px}</style></head><body>
+<div id="map"></div>
+<div class="bar top"><button onclick="(window.parent&&window.parent.lsbCloseMap?window.parent.lsbCloseMap():location.href='index.html#rota')">← Painel</button><button id="bLayer">Mapa</button><button id="bCenter">◎ Eu</button><button id="bOff">⬇ Offline</button></div>
+<div class="bar bot" id="offBar" style="display:none"><button id="bDl" class="pri">Baixar esta área</button><button id="bDel" class="red">Apagar salvos</button><button id="bOffX">Fechar</button></div>
+<div id="msg">Carregando…</div>
+<div id="hud"><div><small>Velocidade</small><b id="hSpd">—</b><i>km/h</i></div><div><small>Proa</small><b id="hHdg">—</b><i id="hCard">&nbsp;</i></div><div><small>Rumo</small><b id="hCog">—</b><i id="hCogC">&nbsp;</i></div></div>
+<div class="bar bot" id="viewBar"><button id="bDraw" class="pri">✎ Desenhar rota</button><button id="bGo">▶ Seguir rota</button></div>
+<div class="bar bot" id="drawBar" style="display:none"><button id="bUndo">↶</button><button id="bClear" class="red">Limpar</button><button id="bCancel">Cancelar</button><button id="bSave" class="pri">Salvar</button></div>
+<script>
+const $=id=>document.getElementById(id);const msg=t=>{$('msg').textContent=t;};
+if(typeof L==='undefined'){msg('Não foi possível carregar o mapa.');}
+const map=L.map('map',{zoomControl:false,attributionControl:true}).setView([-15.8,-47.9],4);
+// V8.7: imagens de satelite guardadas no celular (IndexedDB) para usar sem internet
+const SAT_URL='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+let db=null;const dbReady=new Promise(res=>{try{const r=indexedDB.open('lsboat-mapa',1);r.onupgradeneeded=()=>r.result.createObjectStore('t');r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null);}catch(e){res(null)}});
+function tget(k){return dbReady.then(d=>d?new Promise(res=>{const q=d.transaction('t').objectStore('t').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null);}):null);}
+function tput(k,b){return dbReady.then(d=>d?new Promise(res=>{const tx=d.transaction('t','readwrite');tx.objectStore('t').put(b,k);tx.oncomplete=()=>res(true);tx.onerror=()=>res(false);}):false);}
+function tcount(){return dbReady.then(d=>d?new Promise(res=>{const q=d.transaction('t').objectStore('t').count();q.onsuccess=()=>res(q.result);q.onerror=()=>res(0);}):0);}
+function tclear(){return dbReady.then(d=>d?new Promise(res=>{const tx=d.transaction('t','readwrite');tx.objectStore('t').clear();tx.oncomplete=()=>res(true);}):false);}
+const CachedLayer=L.TileLayer.extend({createTile:function(c,done){const img=document.createElement('img');img.alt='';const k='s/'+c.z+'/'+c.x+'/'+c.y;const url=this.getTileUrl(c);
+ tget(k).then(b=>{if(b){const u=URL.createObjectURL(b);img.onload=()=>{URL.revokeObjectURL(u);done(null,img);};img.onerror=()=>done(new Error('x'),img);img.src=u;}
+  else{img.onload=()=>done(null,img);img.onerror=()=>done(new Error('x'),img);img.src=url;}});return img;}});
+const sat=new CachedLayer(SAT_URL,{maxZoom:19,maxNativeZoom:18,attribution:'Imagens © Esri'});
+const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
+let base=sat.addTo(map),tileOk=false,tileErr=0;
+[sat,osm].forEach(l=>{l.on('tileload',()=>{tileOk=true;});l.on('tileerror',()=>{tileErr++;});});
+$('bLayer').onclick=()=>{map.removeLayer(base);base=(base===sat?osm:sat).addTo(map);$('bLayer').textContent=base===sat?'Mapa':'Satélite';};
+let me=null,meAcc=null,heading=null,routeLine=null,target=null,routeVer=-1,routePts=[],st={},centered=false;
+let drawing=false,dpts=[],dline=null,dmarks=L.layerGroup().addTo(map);
+const boatIcon=L.divIcon({className:'',iconSize:[34,34],iconAnchor:[17,17],html:'<svg class="boat" viewBox="0 0 34 34"><g id="boatRot" transform="rotate(0 17 17)"><path d="M17 2 L27 28 L17 22 L7 28 Z" fill="#ffffff" stroke="#0b1219" stroke-width="2.5" stroke-linejoin="round"/></g></svg>'});
+function setMe(la,lo){if(!me){me=L.marker([la,lo],{icon:boatIcon,interactive:false,zIndexOffset:1000}).addTo(map);}else me.setLatLng([la,lo]);}
+function drawHeading(la,lo,h){const g=document.getElementById('boatRot');if(g&&h!=null)g.setAttribute('transform','rotate('+h+' 17 17)');}
+const CARD=['N','NE','L','SE','S','SO','O','NO'];const card=h=>CARD[Math.round(((h%360)+360)%360/45)%8];
+const routeLayer=L.layerGroup().addTo(map);
+async function loadRoute(){try{const j=await (await fetch('/route/geo')).json();routePts=j.pts||[];routeLayer.clearLayers();routeLine=null;
+ if(routePts.length){routeLine=L.polyline(routePts,{color:'#58b7ff',weight:5,opacity:.9}).addTo(routeLayer);
+  L.circleMarker(routePts[0],{radius:7,color:'#3fdc9b',fillColor:'#3fdc9b',fillOpacity:1}).addTo(routeLayer);
+  L.circleMarker(routePts[routePts.length-1],{radius:7,color:'#ff5d6c',fillColor:'#ff5d6c',fillOpacity:1}).addTo(routeLayer);
+  if(!centered){map.fitBounds(routeLine.getBounds(),{padding:[40,40]});}}}catch(e){}}
+async function poll(){try{const s=await (await fetch('/map/state')).json();st=s;
+ if(s.valid){setMe(s.lat,s.lon);drawHeading(s.lat,s.lon,s.hull!=null?s.hull:s.hdg);}
+ $('hSpd').textContent=s.spd!=null?(s.spd<0.5?'0':s.spd.toFixed(1)):'—';
+ {const h=s.hull!=null?s.hull:s.hdg;$('hHdg').textContent=h!=null?Math.round(h)+'°':'—';$('hCard').textContent=h!=null?card(h):' ';}
+ $('hCog').textContent=s.cog!=null?Math.round(s.cog)+'°':'—';$('hCogC').textContent=s.cog!=null?card(s.cog):'parado';
+ if(s.valid){if(!centered){map.setView([s.lat,s.lon],18);centered=true;}}
+ if(s.rVer!==routeVer){routeVer=s.rVer;await loadRoute();}
+ if(target){map.removeLayer(target);target=null;}
+ if(s.rActive&&routePts[s.rIdx])target=L.circleMarker(routePts[s.rIdx],{radius:10,color:'#ffcf6e',weight:3,fill:false}).addTo(map);
+ else if(s.anchored&&s.aLat!=null)target=L.circleMarker([s.aLat,s.aLon],{radius:10,color:'#e0a63e',weight:3,fill:false}).addTo(map);
+ $('bGo').disabled=!routePts.length||s.anchored||s.rRec;$('bDraw').disabled=s.rActive||s.rRec;
+ if(!drawing&&!offMode){let t=!s.valid?'Aguardando GPS do barco…':s.rActive?'Seguindo rota: ponto '+(s.rIdx+1)+' de '+routePts.length:s.anchored?'Âncora armada':routePts.length?'Rota salva: '+routePts.length+' pontos':'Toque “Desenhar rota” e marque os pontos no mapa.';
+  if(!tileOk&&tileErr)t+=' · Sem internet no celular: o mapa de fundo não carrega (use os dados móveis junto com o Wi-Fi do barco).';msg(t);}
+}catch(e){msg('Sem conexão com o barco…');}}
+setInterval(poll,1000);poll();
+// ---- download da area visivel para uso offline (somente satelite)
+let offMode=false,dlBusy=false,dlStop=false;
+function lon2x(lo,z){return Math.floor((lo+180)/360*Math.pow(2,z));}
+function lat2y(la,z){const r=la*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z));}
+function areaTiles(){const b=map.getBounds(),z0=Math.max(12,Math.min(map.getZoom()-2,16)),out=[];
+ for(let z=z0;z<=18;z++){const x0=lon2x(b.getWest(),z),x1=lon2x(b.getEast(),z),y0=lat2y(b.getNorth(),z),y1=lat2y(b.getSouth(),z);
+  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)out.push([z,x,y]);}return out;}
+async function offInfo(extra){const n=await tcount();msg((extra?extra+' · ':'')+'Mapas salvos no celular: '+n+' imagens (~'+Math.round(n*20/1024)+' MB). Enquadre o lago na tela e toque “Baixar esta área” (precisa de internet).');}
+$('bOff').onclick=()=>{offMode=true;$('viewBar').style.display='none';$('drawBar').style.display='none';$('offBar').style.display='flex';if(base!==sat){map.removeLayer(base);base=sat.addTo(map);$('bLayer').textContent='Mapa';}offInfo();};
+$('bOffX').onclick=()=>{if(dlBusy){dlStop=true;return;}offMode=false;$('offBar').style.display='none';$('viewBar').style.display='flex';};
+$('bDel').onclick=async()=>{if(dlBusy)return;if(confirm('Apagar todos os mapas salvos no celular?')){await tclear();offInfo('Apagados');}};
+$('bDl').onclick=async()=>{if(dlBusy)return;const list=areaTiles();
+ if(list.length>2500){alert('Área grande demais ('+list.length+' imagens). Aproxime um pouco o mapa.');return;}
+ if(!confirm('Baixar '+list.length+' imagens (~'+Math.round(list.length*20/1024)+' MB)?'))return;
+ dlBusy=true;dlStop=false;$('bOffX').textContent='Parar';let done=0,fail=0,i=0;
+ const worker=async()=>{while(i<list.length&&!dlStop){const [z,x,y]=list[i++];const k='s/'+z+'/'+x+'/'+y;
+   if(await tget(k)){done++;continue;}
+   try{const r=await fetch(SAT_URL.replace('{z}',z).replace('{y}',y).replace('{x}',x));if(!r.ok)throw 0;await tput(k,await r.blob());done++;}catch(e){fail++;}
+   if((done+fail)%10==0)msg('Baixando: '+(done+fail)+' de '+list.length+(fail?' · falhas: '+fail:''));}};
+ await Promise.all([worker(),worker(),worker(),worker()]);
+ dlBusy=false;$('bOffX').textContent='Fechar';
+ offInfo(dlStop?'Download interrompido':fail?('Concluído com '+fail+' falhas (sem internet?)'):'Área salva');};
+$('bCenter').onclick=()=>{if(me)map.setView(me.getLatLng(),Math.max(map.getZoom(),17));};
+function redraw(){if(dline)map.removeLayer(dline);dmarks.clearLayers();dline=dpts.length?L.polyline(dpts,{color:'#ffcf6e',weight:4,dashArray:'8 6'}).addTo(map):null;
+ dpts.forEach((p,i)=>L.circleMarker(p,{radius:i?5:7,color:i?'#ffcf6e':'#3fdc9b',fillOpacity:1}).addTo(dmarks));
+ let L2=0;for(let i=1;i<dpts.length;i++)L2+=map.distance(dpts[i-1],dpts[i]);msg(dpts.length?('Desenhando: '+dpts.length+' pontos · '+Math.round(L2)+' m. O verde é o início. Toque para continuar.'):'Toque no mapa onde a rota deve COMEÇAR. Para seguir, você precisa estar a menos de 20 m dela.');}
+$('bDraw').onclick=()=>{drawing=true;dpts=[];$('viewBar').style.display='none';$('drawBar').style.display='flex';if(routeLine)routeLine.setStyle({opacity:.3});redraw();};
+map.on('click',e=>{if(!drawing)return;dpts.push([e.latlng.lat,e.latlng.lng]);redraw();});
+$('bUndo').onclick=()=>{if(dpts.length)dpts.pop();redraw();};
+$('bClear').onclick=()=>{dpts=[];redraw();};
+function endDraw(){drawing=false;dpts=[];redraw();dmarks.clearLayers();if(dline){map.removeLayer(dline);dline=null;}$('drawBar').style.display='none';$('viewBar').style.display='flex';if(routeLine)routeLine.setStyle({opacity:.9});}
+$('bCancel').onclick=endDraw;
+$('bSave').onclick=async()=>{if(dpts.length<2){alert('Marque pelo menos 2 pontos.');return;}
+ let tot=0;for(let i=1;i<dpts.length;i++)tot+=map.distance(dpts[i-1],dpts[i]);
+ if(tot>7500){alert('Rota longa demais ('+Math.round(tot)+' m). Máximo: 7,5 km.');return;}
+ const MAX=400,step=Math.max(3,tot/(MAX-dpts.length));const out=[dpts[0]];
+ for(let i=1;i<dpts.length;i++){const a=dpts[i-1],b=dpts[i],d=map.distance(a,b),n=Math.max(1,Math.ceil(d/step));for(let k=1;k<=n;k++)out.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n]);}
+ if(out.length>MAX){alert('Rota longa demais.');return;}
+ try{const r=await fetch('/route/set',{method:'POST',headers:{'Content-Type':'text/plain'},body:out.map(p=>p[0].toFixed(7)+','+p[1].toFixed(7)).join(';')});
+  if(!r.ok){alert(await r.text());return;}endDraw();routeVer=-1;poll();}catch(e){alert('Sem conexão');}};
+$('bGo').onclick=async()=>{let du='40',en='0';try{du=localStorage.getItem('rDuty')||du;en=localStorage.getItem('rEnd')||en;}catch(e){}
+ try{const r=await fetch('/route/go?duty='+du+'&end='+en,{method:'POST'});if(!r.ok)alert(await r.text());}catch(e){alert('Sem conexão');}};
+</script></body></html>

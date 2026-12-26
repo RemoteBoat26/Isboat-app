@@ -1,0 +1,542 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="theme-color" content="#0b1219"><link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<script src="lsb.js?v=1"></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>LSBoat</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111820;color:#e7edf3;font:15px system-ui,sans-serif}main{max-width:800px;margin:auto;padding:16px}h1{font-size:25px;margin:0 0 4px}h2{margin:0 0 14px;font-size:19px}small,.muted{color:#a4b3c2}.tag{color:#ffc466;font-weight:700;font-size:12px;letter-spacing:1px}.card{background:#1c2631;border:1px solid #334355;border-radius:14px;padding:16px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.stat{background:#121b24;border-radius:9px;padding:10px;overflow-wrap:anywhere}.stat strong{display:block;font-size:20px;margin-top:5px}.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}button,select,input,a.btn{font:inherit;border:1px solid #426372;border-radius:8px;padding:10px 12px;color:#e7edf3;background:#233543}button,a.btn{cursor:pointer;text-decoration:none}.primary{background:#167d72;border-color:#167d72;font-weight:bold}button:disabled,a.disabled{opacity:.4;cursor:not-allowed;pointer-events:none}.status{font-weight:700;color:#83e3c0}.warn{color:#ffc466}.bar{height:8px;background:#101820;border-radius:6px;overflow:hidden;margin:10px 0}.bar div{height:100%;background:#4cc5a4;width:0%}canvas{width:100%;height:235px;display:block;background:#111820;border-radius:8px}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin:8px 0}input{width:85px}.msg{min-height:20px;color:#ffc466}.coord{font:13px ui-monospace,monospace;line-height:1.5}
+ .signed-field{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}.signed-field label{display:flex;align-items:center;gap:6px}.signed-field button{padding:10px 14px;font-weight:700}
+[hidden]{display:none!important}
+html{background:#0b1219}body{background:#0b1219 radial-gradient(1200px 500px at 50% -200px,#16324a 0%,#0b1219 60%) no-repeat;min-height:100vh;color:#e9f1f7;font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:560px;padding:14px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 12px}
+.brand{font-weight:900;font-style:italic;font-size:30px;letter-spacing:.5px;background:linear-gradient(90deg,#7ee8d0,#58b7ff);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
+.brand span{display:block;font-style:normal;font-weight:700;font-size:10px;letter-spacing:3px;color:#7f97ab;-webkit-text-fill-color:#7f97ab;margin-top:4px}
+.conn{display:flex;align-items:center;gap:6px}.conn i{width:10px;height:10px;border-radius:50%;background:#6b7a88;box-shadow:0 0 0 3px #6b7a8833}
+.conn.ok i{background:#3fdc9b;box-shadow:0 0 0 3px #3fdc9b33}.conn.bad i{background:#ff5d6c;box-shadow:0 0 0 3px #ff5d6c33}
+.hero{border-radius:20px;padding:18px 18px 14px;margin:0 0 14px;background:#1a2733;border:1px solid #2c3d4d;transition:background .3s,border-color .3s}
+.hero.man{background:linear-gradient(160deg,#123a33,#132532);border-color:#2a7a66}
+.hero.anc{background:linear-gradient(160deg,#4a3410,#1d2430);border-color:#c48a2c}
+.hero.emg{background:linear-gradient(160deg,#4d1419,#1f1a22);border-color:#e2525d}
+.hero.off{background:#18212b;border-color:#2c3a48}
+.heroK{font-size:12px;font-weight:800;letter-spacing:2px;color:#9fb4c6;text-transform:uppercase}
+.heroT{font-size:26px;font-weight:800;margin:4px 0 12px;line-height:1.15}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chip{background:#0c141c99;border:1px solid #ffffff14;border-radius:12px;padding:8px 6px;text-align:center}
+.chip small{display:block;font-size:11px;color:#8fa6b9}.chip b{display:block;font-size:17px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.heroI{margin:12px 0 0;font-size:13px;color:#b9c9d6;line-height:1.4}
+.card{background:#151f29e6;border:1px solid #273747;border-radius:18px;padding:16px;margin:0 0 14px}
+.card h2{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#8fa6b9;margin:0 0 12px}
+.pad{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.vb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:16px;border:1px solid #33506a;background:linear-gradient(180deg,#22384b,#1a2b3a);color:#e9f1f7;font-weight:700;font-size:13px;padding:14px 4px;min-height:74px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;box-shadow:0 3px 0 #0b141c;transition:transform .06s,box-shadow .06s,background .1s}
+.vb span{font-size:24px;line-height:1}
+.vb.dir{min-height:96px}.vb.dir span{font-size:30px}
+.vb.anc{min-height:96px;border-radius:50%;aspect-ratio:1/1;margin:auto;width:100%;max-width:120px;background:radial-gradient(circle at 50% 35%,#e0a63e,#9a6a1a);border-color:#f0c070;color:#1b1206;font-size:14px;letter-spacing:1px}
+.vb.anc span{font-size:30px}
+.vb.pw span{color:#7ee8d0}
+.vb.boost{grid-column:1/4;flex-direction:row;gap:10px;min-height:56px;background:linear-gradient(180deg,#3a2d55,#2a2140);border-color:#6a55a0;font-size:15px;letter-spacing:2px}
+.vb.on{transform:translateY(3px);box-shadow:0 0 0 #0000;background:#2f8f6b}.vb.anc.on{background:#ffcf6e}
+.gauge{margin:14px 0 0;background:#0e1822;border:1px solid #223244;border-radius:16px;padding:10px 10px 8px}.gSub{display:flex;justify-content:space-between;font-size:12px;color:#8fa6b9;padding:0 8px}.gSub b{color:#e9f1f7}
+.hint{display:block;color:#7f97ab;font-size:12px;margin-top:10px;line-height:1.4}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}.row label{color:#c9d7e2}.row.end{justify-content:flex-end}
+.row select{width:160px;flex:none}
+select,button,a.btn{border-radius:12px;border:1px solid #33506a;background:#1c2d3b;color:#e9f1f7;padding:11px 12px;font:inherit}
+.primary{background:linear-gradient(180deg,#1f9b86,#167a6a);border-color:#2bb79f;font-weight:700}
+.wide{display:block;width:100%;text-align:center;margin-top:10px}
+.sep{height:1px;background:#273747;margin:14px 0 4px}
+.danger{border-color:#5a2a31}
+.estop{display:block;width:100%;padding:18px;font-size:18px;font-weight:900;letter-spacing:1px;color:#fff;background:linear-gradient(180deg,#d5414c,#a52a34);border:1px solid #ff8089;border-radius:14px;box-shadow:0 3px 0 #5d1219}
+.sub{margin-top:14px;border-top:1px solid #273747;padding-top:10px}.sub summary{cursor:pointer;font-weight:700;color:#c9d7e2;padding:6px 0}
+.chk{display:flex;gap:8px;align-items:center;margin:10px 0}.chk input{width:20px;height:20px}
+.foot{display:flex;flex-direction:column;gap:0}.foot small{display:block;text-align:center;margin-top:10px;color:#6f8597}
+@media(max-width:380px){.chips{grid-template-columns:repeat(2,1fr)}.heroT{font-size:22px}}
+
+/* V9.2 paginas */
+html,body{height:100%}body{overflow:hidden}
+main{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:8px 12px 0;max-width:560px}
+.top{margin:2px 2px 8px;flex:none}.brand{font-size:26px}
+.tr{display:flex;align-items:center;gap:10px}
+.tstop{background:linear-gradient(180deg,#e2525d,#b8323e);border:1px solid #ff8a94;color:#fff;font-weight:800;font-size:12px;letter-spacing:1px;padding:8px 10px;border-radius:10px}
+.pages{flex:1;position:relative;min-height:0}
+.pg{position:absolute;inset:0;overflow-y:auto;display:none;flex-direction:column;padding-bottom:8px;-webkit-overflow-scrolling:touch}
+.pg.on{display:flex}
+.pg .card{margin:0 0 10px}.pg .hero{margin:0 0 10px;padding:14px 16px 12px}.pg .heroT{font-size:22px;margin:2px 0 10px}
+.card.fill{flex:1;display:flex;flex-direction:column}
+#pg-ctl .pad{flex:1;align-content:center}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(5,1fr);margin:0 -12px;padding:6px 4px calc(8px + env(safe-area-inset-bottom));background:#0d151df2;border-top:1px solid #223244}
+.tab{background:none;border:0;border-radius:12px;color:#7f97ab;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0}
+.tab span{font-size:21px;line-height:1;filter:grayscale(1);opacity:.7}
+.tab.on{color:#7ee8d0;background:#16303a}.tab.on span{filter:none;opacity:1}
+#rMap{width:100%;flex:1;min-height:120px;max-height:260px;object-fit:contain;background:#0c141c;border-radius:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.two>*{margin:0;width:100%;text-align:center;box-sizing:border-box}
+.mini{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#8fa6b9;text-align:left}.mini select{width:100%}
+.spd .gauge{margin:auto auto 0;width:100%;max-width:420px}.spd #gReset{margin-bottom:auto}
+#pg-aj .row{margin:6px 0}#pg-aj .sep{margin:8px 0 2px}#pg-aj .hint{margin-top:4px}
+.chips.c3{grid-template-columns:repeat(3,1fr);margin-top:12px}
+.foot{margin-top:12px;display:flex;flex-direction:column;gap:0}.foot small{margin-top:8px}
+details.sub summary{cursor:pointer;color:#9fb4c6;font-size:13px;margin-top:10px}
+</style></head><body><main>
+<header class="top">
+ <div class="brand">LSBoat<span>ÂNCORA GPS</span></div>
+ <div class="tr"><div class="conn"><i id="cDot"></i><small id="cConn">conectando</small></div>
+<button id="topStop" class="tstop" type="button">■ PARAR</button></div></header>
+<div class="pages">
+<div class="pg on" id="pg-ctl"><section id="hero" class="hero off">
+ <div class="heroK" id="cMode">Conectando…</div>
+ <div class="heroT" id="cStatus">Aguardando o barco</div>
+ <div class="chips">
+  <div class="chip"><small>Velocidade</small><b id="kSpeed">—</b></div>
+  <div class="chip"><small>Hélice</small><b id="kProp">—</b></div>
+  <div class="chip"><small>Direção</small><b id="kDir">—</b></div>
+  <div class="chip"><small>GPS</small><b id="kGps">—</b></div>
+ </div>
+ <p id="cInfo" class="heroI">—</p>
+</section>
+<section class="card fill">
+ <h2>Controle</h2>
+ <div class="pad">
+  <button class="vb sm" data-id="2"><span>−</span>Velocidade</button>
+  <button class="vb sm pw" data-id="5"><span>⏻</span>Liga / Desliga</button>
+  <button class="vb sm" data-id="1"><span>+</span>Velocidade</button>
+  <button class="vb dir" data-id="3"><span>◀</span>Esquerda</button>
+  <button class="vb anc" data-id="6"><span>⚓</span>ÂNCORA</button>
+  <button class="vb dir" data-id="4"><span>▶</span>Direita</button>
+  <button class="vb boost" data-id="7"><span>⚡</span>BOOST</button>
+ </div>
+</section></div>
+<div class="pg" id="pg-vel"><section class="card fill spd">
+ <h2>Velocidade</h2>
+ <div class="gauge"><svg viewBox="0 0 300 175" width="100%">
+<path d="M32 150 A118 118 0 0 1 268 150" fill="none" stroke="#1c2a37" stroke-width="16" stroke-linecap="round"/>
+<path id="gArc" d="M32 150 A118 118 0 0 1 268 150" fill="none" stroke="url(#gGrad)" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
+<defs><linearGradient id="gGrad" x1="0" x2="1"><stop offset="0" stop-color="#3fdc9b"/><stop offset=".6" stop-color="#58b7ff"/><stop offset="1" stop-color="#c58bff"/></linearGradient></defs>
+<line x1="46.0" y1="150.0" x2="32.0" y2="150.0" stroke="#9fb4c6" stroke-width="3" stroke-linecap="round"/><line x1="41.4" y1="132.8" x2="33.5" y2="131.5" stroke="#4b6275" stroke-width="2" stroke-linecap="round"/><line x1="51.1" y1="117.9" x2="37.8" y2="113.5" stroke="#9fb4c6" stroke-width="3" stroke-linecap="round"/><line x1="52.0" y1="100.1" x2="44.9" y2="96.4" stroke="#4b6275" stroke-width="2" stroke-linecap="round"/><line x1="65.9" y1="88.9" x2="54.5" y2="80.6" stroke="#9fb4c6" stroke-width="3" stroke-linecap="round"/><line x1="72.2" y1="72.2" x2="66.6" y2="66.6" stroke="#4b6275" stroke-width="2" stroke-linecap="round"/><line x1="88.9" y1="65.9" x2="80.6" y2="54.5" stroke="#9fb4c6" stroke-width="3" stroke-linecap="round"/><line x1="100.1" y1="52.0" x2="96.4" y2="44.9" stroke="#4b6275" stroke-width="2" stroke-linecap="round"/><line x1="117.9" y1="51.1" x2="113.5" y2="37.8" stroke="#9fb4c6" stroke-width="3" stroke-linecap="round"/><line x1="132.8" y1="41.4" x2="131.5" y2="33.5" stroke="#4b6275" stroke-width="2" stroke-linecap="round"/><line x1="150.0" y1="46.0" x2="150.0" y2="32.0" stroke="#9fb4c6" stroke-width="3" stroke-linecap="round"/><line x1="167.2" y1="41.4" x2="168.5" y2="33.5" stroke="#4b6275" stroke-width="2" stroke-linecap="round"/><line x1="182.1" y1="51.1" x2="186.5" y2="37.8" stroke="#9fb4c6" stroke-width="3" stroke-linecap="round"/><line x1="199.9" y1="52.0" x2="203.6" y2="44.9" stroke="#4b6275" stroke-width="2" stroke-linecap="round"/><line x1="211.1" y1="65.9" x2="219.4" y2="54.5" stroke="#9fb4c6" stroke-width="3" stroke-linecap="round"/><line x1="227.8" y1="72.2" x2="233.4" y2="66.6" stroke="#4b6275" stroke-width="2" stroke-linecap="round"/><line x1="234.1" y1="88.9" x2="245.5" y2="80.6" stroke="#9fb4c6" stroke-width="3" stroke-linecap="round"/><line x1="248.0" y1="100.1" x2="255.1" y2="96.4" stroke="#4b6275" stroke-width="2" stroke-linecap="round"/><line x1="248.9" y1="117.9" x2="262.2" y2="113.5" stroke="#9fb4c6" stroke-width="3" stroke-linecap="round"/><line x1="258.6" y1="132.8" x2="266.5" y2="131.5" stroke="#4b6275" stroke-width="2" stroke-linecap="round"/><line x1="254.0" y1="150.0" x2="268.0" y2="150.0" stroke="#9fb4c6" stroke-width="3" stroke-linecap="round"/><text x="64.0" y="155.0" text-anchor="middle" font-size="14" fill="#8fa6b9" font-weight="700">0</text><text x="80.4" y="104.5" text-anchor="middle" font-size="14" fill="#8fa6b9" font-weight="700">2</text><text x="123.4" y="73.2" text-anchor="middle" font-size="14" fill="#8fa6b9" font-weight="700">4</text><text x="176.6" y="73.2" text-anchor="middle" font-size="14" fill="#8fa6b9" font-weight="700">6</text><text x="219.6" y="104.5" text-anchor="middle" font-size="14" fill="#8fa6b9" font-weight="700">8</text><text x="236.0" y="155.0" text-anchor="middle" font-size="14" fill="#8fa6b9" font-weight="700">10</text>
+<g id="gNeedle" transform="rotate(-90 150 150)"><path d="M150 26 L159 52 L141 52 Z" fill="#ffcf6e" stroke="#0b1219" stroke-width="2"/></g>
+<text id="gVal" x="150" y="128" text-anchor="middle" font-size="40" font-weight="800" fill="#e9f1f7">0.0</text>
+<text x="150" y="150" text-anchor="middle" font-size="13" fill="#8fa6b9" letter-spacing="2">KM/H</text>
+</svg><div class="gSub"><span>Máx. <b id="gMax">0.0</b> km/h</span><span id="gNote">GPS</span></div></div>
+ <div class="chips c3"><div class="chip"><small>Motor</small><b id="sPow">—</b></div><div class="chip"><small>GPS</small><b id="sGps">—</b></div><div class="chip"><small>Máxima</small><b id="sMax">0.0</b></div></div>
+ <button id="gReset" class="wide">Zerar máxima</button>
+</section></div>
+<div class="pg" id="pg-rota"><section class="card fill">
+ <h2>Rota</h2>
+ <canvas id="rMap" width="520" height="300"></canvas>
+ <p id="rState" class="heroI" style="margin:8px 0 2px">—</p>
+ <div class="two"><button id="rRec">● Gravar rota</button><button id="rClr">Apagar rota</button></div>
+ <div class="two"><label class="mini">Velocidade inicial<select id="rDuty"><option value="30">30%</option><option value="40" selected>40%</option><option value="50">50%</option><option value="60">60%</option><option value="70">70%</option></select></label><label class="mini">No fim<select id="rEnd"><option value="0">Ancorar no fim</option><option value="1">Repetir (loop)</option><option value="2">Parar</option></select></label></div>
+ <div class="two"><a class="btn" href="/mapa">🗺 Mapa</a><button id="rGo" class="primary">▶ Seguir rota</button></div>
+ <details class="sub"><summary>Como funciona</summary><small class="hint">Grave andando com o motor (um ponto a cada 3 m) ou desenhe no mapa. Para seguir, fique a menos de 20 m da rota.<br><b>Durante a rota o sistema só vira o motor; a velocidade é sua:</b> + / − ajustam 5%, BOOST potência máxima. ÂNCORA ancora ali e, apertando de novo, continua a rota. LIGA/DESLIGA volta ao manual (para retomar a rota, use este botão Seguir). ◀ ▶ não fazem nada durante a rota. O sistema não enxerga obstáculos: fique atento.</small></details>
+</section></div>
+<div class="pg" id="pg-aj"><section class="card">
+ <h2>Ajustes</h2>
+ <div class="row"><label>Força da direção</label><select id="mDir"><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70">70%</option><option value="80">80%</option><option value="100">100%</option></select></div>
+ <div class="row"><label>Motor montado na</label><select id="mMount"><option value="proa">Proa</option><option value="popa">Popa (invertido)</option></select></div>
+ <div class="row end"><small id="mState">—</small><button id="mSave" class="primary">Salvar</button></div>
+ <div class="sep"></div>
+ <div class="row"><label>Potência máxima no manual</label><select id="manCap"><option value="100">100%</option><option value="90">90%</option><option value="85">85%</option></select></div>
+ <div class="row end"><small id="manCapState">Limite atual: —</small><button id="manCapSave" class="primary">Salvar</button></div>
+ <small class="hint">A inversão vale só no manual; a âncora usa a bússola.</small>
+ <div class="sep"></div>
+ <div class="row"><label>Internet do celular junto com o Wi-Fi do barco</label></div>
+ <div class="row end"><small id="wState">—</small><button id="wBtn">—</button></div>
+ <details class="sub"><summary>Sobre este modo</summary><small class="hint">Experimental. Faz o Wi-Fi do barco não “fingir” ser internet, para o celular continuar usando os dados móveis (mapa online). O barco reinicia; reconecte no Wi-Fi LSBoat. Se o painel não abrir em 5 minutos, o modo se desliga sozinho.</small></details>
+ <details class="sub"><summary>Botões do controle</summary><small class="hint">Os botões fazem o mesmo que o controle JFA. Segure ◀ ▶ e + − para repetir. Com âncora ou rota ativas, só ÂNCORA e LIGA/DESLIGA mudam o modo.</small></details>
+</section></div>
+<div class="pg" id="pg-seg"><section class="card danger">
+ <h2>Segurança</h2>
+ <p id="emergencyState" class="status">Aguardando conexão</p>
+ <button id="emergencyStop" class="estop">PARADA DE EMERGÊNCIA</button>
+ <button id="emergencyReset" class="wide" disabled>Liberar bloqueio</button>
+ <small class="hint">Corta as saídas do motor. Não substitui o disjuntor da bateria.</small>
+ <details class="sub"><summary>Recentrar e ajustes da âncora</summary>
+  <p id="prepState" class="warn" style="font-weight:700">Não preparado</p>
+  <label class="chk"><input type="checkbox" id="prepCable"> Rabeta reta e cabos soltos</label>
+  <input type="checkbox" id="prepProp" checked hidden>
+  <select id="prepMode" hidden><option value="hold" selected>Preciso</option></select>
+  <div class="row"><label>Potência mínima</label><select id="prepMin"><option value="20">20%</option><option value="25" selected>25%</option><option value="30">30%</option></select></div>
+  <div class="row"><label>Força de correção</label><select id="prepGain"><option value="soft">Suave</option><option value="normal" selected>Normal</option><option value="firm">Firme</option></select></div>
+  <div class="row"><label>Reforço (vento/correnteza)</label><select id="prepBoost"><option value="1" selected>Até 70%</option><option value="0">Desligado (50%)</option></select></div>
+  <button id="prepBtn" class="primary wide">Recentrar e salvar</button>
+  <small class="hint">Ao ligar, a posição da rabeta já vira o centro. Use só para recentrar ou mudar os ajustes.</small>
+  <p id="prepNotice" class="coord">—</p>
+ </details>
+<div class="foot">
+ <a class="btn wide" href="/csv">Baixar registro da última âncora (CSV)</a>
+ <a class="btn wide" href="/update">Atualizar firmware</a>
+ <small id="buildId">Build: aguardando</small>
+</div>
+</section></div>
+</div>
+<nav class="tabs">
+ <button class="tab on" data-p="ctl"><span>🎮</span>Controle</button>
+ <button class="tab" data-p="vel"><span>⏱</span>Velocidade</button>
+ <button class="tab" data-p="rota"><span>🧭</span>Rota</button>
+ <button class="tab" data-p="aj"><span>⚙</span>Ajustes</button>
+ <button class="tab" data-p="seg"><span>🛟</span>Segurança</button>
+</nav>
+<details class="card" hidden><summary style="font-weight:700;cursor:pointer">Diagnóstico e ferramentas avançadas</summary>
+<section class="card">
+<div class="tag">CONTROLE REMOTO REAL • SAÍDAS COMANDADAS</div>
+<h2>Controle manual JFA ACQUA 1200</h2>
+<p id="irState" class="status">Aguardando ESP32</p>
+<div class="grid">
+<div class="stat"><small>Último botão recebido</small><strong id="irButton">—</strong></div>
+<div class="stat"><small>Quadros reconhecidos</small><strong id="irFrames">0</strong></div>
+<div class="stat"><small>Velocidade normal solicitada</small><strong id="irSpeed">30%</strong></div>
+<div class="stat"><small>Propulsão comandada (PWM)</small><strong id="irPower">0%</strong></div>
+<div class="stat"><small>Direção solicitada</small><strong id="irDirection">Parada</strong></div>
+<div class="stat"><small>Boost</small><strong id="irBoost">Desligado</strong></div>
+</div>
+<p id="irNotice" class="muted" role="status">—</p>
+<small>Não requer comando USB. Power liga em 30% e desliga; +/− variam de 0 a 100%; Boost alterna entre 100% e o ajuste normal. A âncora continua simulada e corta as saídas reais.</small>
+</section>
+<section class="card" style="border-color:#946c3a"><h2>Potência manual · saídas GPIO</h2>
+<p id="benchState" class="warn">Verificando — não presumir parada</p>
+<div class="grid"><div class="stat"><small>Acionamentos comandados</small><strong id="benchCount">—</strong></div>
+<div class="stat"><small>Último acionamento comandado</small><strong id="benchLast">—</strong></div></div>
+<div class="grid" style="margin-top:12px"><div class="stat"><small>EN GPIO5 ou GPIO10 comandado</small><strong id="benchEN">—</strong></div><div class="stat"><small>Duty selecionado (propulsão)</small><strong id="benchPreset">—</strong><small id="benchRemaining">—</small></div><div class="stat"><small>PWM direção GPIO0 / GPIO1</small><strong id="benchDirPWM">—</strong></div><div class="stat"><small>PWM propulsão GPIO4 / LPWM em GND</small><strong id="benchPropPWM">—</strong></div></div>
+
+<small>O limite reduz o aquecimento do driver em uso prolongado no máximo. Vale também para o Boost do controle.</small>
+<small>Sem limite de sessão ou de tempo da propulsão. Direção: 30%, toque inicial de 150 ms, repetição mantém giro somente após 150 ms, corte em 250 ms sem quadros e limite temporário de 8 s por pressão; solte para nova manobra. Não há medição de enrolamento dos cabos. O silêncio do IR não identifica perda do controle na propulsão ligada: mantenha o corte físico ao alcance. Se o corte atuar sem desligar o ESP32, desligue também o ESP32 antes de religar a potência. Valores comandados, não medidos. Validação supervisionada, não certificada para navegação.</small></section>
+<section class="card"><div class="tag">DADOS ARTIFICIAIS · INDEPENDENTES DO GPS REAL</div><h2>Simulador manual da âncora</h2>
+<small>Âncora fixa no centro (0,0). Leste e norte positivos; oeste e sul negativos. O rumo é medido no sentido horário a partir do norte. Você movimenta e gira o caiaque virtual manualmente: não há dinâmica automática.</small>
+<div class="controls"><div class="signed-field"><label>Leste/Oeste (m)<input id="vEast" type="number" min="-15" max="15" step="0.5" value="0"></label><button type="button" id="vEastSign" title="Trocar sinal" aria-label="Trocar sinal de Leste/Oeste">±</button></div><div class="signed-field"><label>Norte/Sul (m)<input id="vNorth" type="number" min="-15" max="15" step="0.5" value="0"></label><button type="button" id="vNorthSign" title="Trocar sinal" aria-label="Trocar sinal de Norte/Sul">±</button></div><label>Rumo (°)<input id="vHeading" type="number" min="0" max="360" step="1" value="0"></label></div>
+<div class="controls"><label><input id="vGPS" type="checkbox" checked style="width:auto"> GPS virtual OK</label><label><input id="vCompass" type="checkbox" checked style="width:auto"> Bússola virtual OK</label><button id="vApply" class="primary">Aplicar entradas</button></div>
+<div class="controls"><button id="vStart" class="primary">INICIAR / REINICIAR</button><button id="vStop">PARAR</button><button id="vRearm">Rearmar após falha</button></div>
+<p id="vMessage" class="warn" role="status"></p><p id="vState" class="status">Aguardando conexão</p>
+<svg viewBox="0 0 300 300" role="img" aria-label="Mapa local do caiaque virtual e da âncora" style="width:100%;max-width:360px;display:block;margin:auto;background:#121b24;border-radius:10px">
+<defs><pattern id="vGrid" x="150" y="150" width="25.5" height="25.5" patternUnits="userSpaceOnUse"><path d="M25.5 0H0V25.5" fill="none" stroke="#283846" stroke-width=".7"/></pattern></defs>
+<rect x="0" y="0" width="300" height="300" fill="url(#vGrid)"/>
+<path d="M150 15V285M15 150H285" stroke="#526374" stroke-width=".8"/>
+<g fill="#b6c4d0" font-size="12" text-anchor="middle"><text x="150" y="14">N</text><text x="287" y="145">L</text><text x="150" y="295">S</text><text x="13" y="145">O</text></g>
+<circle cx="150" cy="150" r="25.5" fill="#65d7c218" stroke="#65d7c2" stroke-width="1.4"/><circle cx="150" cy="150" r="21.25" stroke="#8fa9e5" fill="none" stroke-dasharray="3 3"/>
+<line id="vTargetLine" x1="150" y1="150" x2="150" y2="150" stroke="#ffb86c" stroke-width="2" stroke-dasharray="5 3"/>
+<circle cx="150" cy="150" r="3.7" fill="#ffb86c"/><path d="M146 150h8M150 146v8" stroke="#111820" stroke-width="1"/>
+<g id="vBoat"><path d="M0 -12 Q10 -2 5 9 Q0 15 -5 9 Q-10 -2 0 -12Z" fill="#65d7c2" stroke="#e7edf3" stroke-width="1.2"/><path d="M0 3V-17M-4 -12L0 -17L4 -12" stroke="#e7edf3" stroke-width="1.7" fill="none"/></g>
+<path d="M217 280h42.5" stroke="#a4b3c2" stroke-width="1.5"/><text x="238" y="274" text-anchor="middle" fill="#a4b3c2" font-size="10">5 m</text>
+</svg>
+<div class="legend"><span style="color:#65d7c2">● Raio 3 m / caiaque</span><span style="color:#8fa9e5">┄ Saída 2,5 m</span><span style="color:#ffb86c">● Âncora / retorno</span></div>
+<div class="grid"><div class="stat"><small>Posição aplicada (L, N)</small><strong id="vPos">—</strong></div><div class="stat"><small>Distância</small><strong id="vDistance">—</strong></div><div class="stat"><small>Rumo aplicado</small><strong id="vHeadingOut">—</strong></div><div class="stat"><small>Azimute para âncora</small><strong id="vTarget">—</strong></div><div class="stat"><small>Erro angular</small><strong id="vError">—</strong></div><div class="stat"><small>Correções virtuais</small><strong id="vCorrections">—</strong></div><div class="stat"><small>Confirmação</small><strong id="vPending">—</strong></div><div class="stat"><small>Leituras virtuais</small><strong id="vSteps">—</strong></div></div>
+<p id="vCommand" class="status" style="font-size:19px">Sem comando</p><p id="vFaultDetail" class="muted">Diagnóstico: —</p>
+<div class="stat"><small>Potência ilustrativa do motor (não real)</small><strong id="vThrust">0%</strong><div class="bar"><div id="vThrustBar"></div></div></div>
+<small>Uma leitura virtual por segundo no ESP32. 3 leituras consecutivas fora de 3 m ativam a correção; 3 leituras a 2,5 m ou menos encerram. Giro com potência zero; empuxo ilustrativo de 20 a 60% somente quando alinhado (erro até 10°) e fora de 2,5 m. Falha de sensor exige rearme explícito. Use ± após digitar o valor para trocar seu sinal. As entradas só mudam após aplicar.</small>
+</section>
+
+<section class="card"><h2>GPS ao vivo <span id="fix" class="warn">Aguardando</span></h2>
+<div class="grid"><div class="stat"><small>Satélites</small><strong id="sats">—</strong></div><div class="stat"><small>HDOP</small><strong id="hdop">—</strong></div><div class="stat"><small>Velocidade</small><strong id="speed">—</strong></div><div class="stat"><small>Filtro preenchido</small><strong id="warm">—</strong></div><div class="stat"><small>Posição bruta</small><div class="coord" id="raw">—</div></div><div class="stat"><small>Posição filtrada</small><div class="coord" id="filtered">—</div></div></div>
+<p id="mode" class="status">Modo: aguardando</p><div class="controls"><label for="window">Média móvel</label><select id="window"><option value="1">Desligada (1)</option><option value="5">5 leituras</option><option value="10" selected>10 leituras</option><option value="15">15 leituras</option><option value="20">20 leituras</option><option value="30">30 leituras</option></select><button id="applyWindow">Aplicar</button></div>
+<small>Filtro adaptativo: 3 leituras em movimento (velocidade ≥ 0,8 km/h), retorno ao filtro normal abaixo de 0,4 km/h. Trocar a janela reinicia o filtro; aguarde preencher antes de registrar a âncora.</small></section>
+<section class="card"><h2>V7.15 - Direcao hibrida / anti-enrolamento estimado (bancada)</h2><p>TESTE: limite estimado +/-540 graus, planejamento +/-510 graus. Base fixa, cabos destorcidos, propulsao fisicamente desconectada. Confirme centro real antes de iniciar. Nao use na agua.</p><button id="ac">Confirmar centro fisico</button><label>Alvo magnetico (0-359)<input id="aa" type="number" min="0" max="359" value="0"></label><button id="as">Iniciar teste</button><button id="ax">PARAR</button><p id="at">--</p><p id="gpsPreview">GPS: aguardando correcao simulada</p><small>Previa do alvo magnetico GPS, sem acionamento automatico.</small><hr><h2>GPS virtual - direcao real de bancada</h2><p>Escolha distancia e posicao. Histerese: acima de 3 m corrige; abaixo de 2,5 m encerra; entre limites conserva estado. Atualize apos cada movimento. Potencia ilustrativa; botao separado permite pulso real de bancada. Nao ativa a ancora GPS real. Base fixa, cabos destorcidos e helice removida para pulso real.</p><div class="controls"><label>Distancia virtual (m)<input id="simDist" type="number" min="0" max="15" step="0.1" value="5"></label><button id="simN">Norte</button><button id="simS">Sul</button><button id="simE">Leste</button><button id="simW">Oeste</button><button id="simO">Centro / PARAR</button></div><p id="pulseDiag">Diagnostico: aguardando pulso</p><p id="simInfo">Centro virtual: 0 m</p><label><input type="checkbox" id="propSafe"> Confirmo: helice removida, motor fixo e corte fisico acessivel (marcar antes de cada pulso)</label><button id="propPulse">TESTE REAL 30% / 1 segundo</button><p>Somente bancada: retire a helice, fixe o motor e mantenha corte fisico acessivel. Pulso manual unico ou ciclo limitado a 3 pulsos. Opcional: simular reducao de 1,5 m apos cada pulso completo. Mudanca de rumo durante movimento cancela o ciclo. Novo ciclo exige confirmacao manual.</p><label><input type="checkbox" id="simStep"> Simular aproximacao (1,5 m por pulso)</label><button id="cycleGo">CICLO AUTOMATICO (3 pulsos)</button><p id="cycleInfo">Ciclo inativo</p></section><script>(()=>{const q=id=>document.getElementById(id);async function post(path){try{let r=await fetch(path,{method:'POST'});if(!r.ok)alert(await r.text());}catch(e){q('at').textContent='Sem conexao';}}q('ac').onclick=()=>{if(confirm('Cabos destorcidos e haste no centro fisico?'))post('/auto/center');};q('as').onclick=()=>post('/auto/start?angle='+encodeURIComponent(q('aa').value));q('ax').onclick=()=>post('/auto/stop');q('cycleGo').onclick=async()=>{if(!q('propSafe').checked)return;q('propSafe').checked=false;try{let r=await fetch('/auto/status',{cache:'no-store'});if(r.ok)await post('/auto/cycle?simStep='+(q('simStep').checked?'1':'0'));}catch(e){q('at').textContent='Sem conexao';}};q('propPulse').onclick=async()=>{if(!q('propSafe').checked)return;q('propSafe').checked=false;q('propPulse').disabled=true;try{const r=await fetch('/auto/status',{cache:'no-store'});if(!r.ok)throw Error('Status indisponivel');await r.json();await post('/auto/propPulse');}catch(e){q('at').textContent='Sem conexao / pulso nao solicitado';}finally{q('propPulse').disabled=false;}};for(const [p,az] of [['N',180],['S',0],['E',270],['W',90]]){q('sim'+p).onclick=()=>{post('/auto/start?virtualPos='+p+'&distance='+encodeURIComponent(q('simDist').value));};}q('simO').onclick=()=>{q('simInfo').textContent='Centro virtual: 0 m | parada solicitada';post('/auto/stop');};let busy=false;setInterval(async()=>{if(busy||document.hidden)return;busy=true;try{let s=await(await fetch('/auto/status',{cache:'no-store'})).json();q('cycleInfo').textContent='Ciclo: '+(s.cycleAuto?'ativo':'inativo')+' | Pulsos: '+s.cycleCount+'/3';q('pulseDiag').textContent='Pulso: '+s.pulseMs+' ms | '+s.pulseReason+' | Rumo inicial: '+s.pulseBefore+' | Ultima amostra durante pulso: '+s.pulseLast+' | Desvio maximo: '+s.pulsePeak+'° | PWM solicitado: 30%';q('simInfo').textContent='Distancia: '+s.distance+' m | Correcao: '+(s.demand?'solicitada':'inativa')+' | Potencia ilustrativa: '+s.thrust+'%';q('at').textContent=s.msg+' | Centro: '+s.ref+' | Giro estimado: '+s.turn+'° | Rumo: '+s.heading+'° | Alvo: '+s.target+'°';}catch(e){q('at').textContent='Sem conexao';}finally{busy=false;}},350);})();</script><section class="card"><h2>Bússola real e direção simulada</h2><p id="compassState" class="status">Aguardando</p><div class="stat"><small>Diagnóstico da bússola · leitura I2C</small><div class="coord" id="compassRawDiag">X / Y / Z: —</div><div class="coord" id="compassReadDiag">Leituras: —</div><div class="coord" id="compassRegDiag">Registradores: —</div><p class="muted" id="compassChangeDiag">Aguardando dados</p><small>Leituras I2C não garantem que o sensor produziu uma nova medição. Gire a placa para verificar se os valores mudam.</small></div><div class="grid"><div class="stat"><small>Ângulo magnético</small><strong id="magnetic">—</strong></div><div class="stat"><small>Orientação provisória</small><strong id="heading">—</strong></div><div class="stat"><small>Azimute da âncora (norte verdadeiro)</small><strong id="target">—</strong></div><div class="stat"><small>Erro angular provisório</small><strong id="turnError">—</strong></div></div><svg viewBox="0 0 220 220" style="width:100%;max-width:260px;display:block;margin:auto"><circle cx="110" cy="110" r="85" fill="#121b24" stroke="#426372"/><g fill="#e7edf3" text-anchor="middle"><text x="110" y="20">N</text><text x="205" y="115">L</text><text x="110" y="212">S</text><text x="15" y="115">O</text></g><g id="needle"><path d="M110 35 L100 115 L110 105 L120 115 Z" fill="#65d7c2"/></g><g id="targetNeedle"><path d="M110 45 L102 105 L110 95 L118 105 Z" fill="#ffb86c"/></g></svg><p id="turnCommand" class="status">Sem comando</p><div class="stat"><small>Potência ilustrativa (dados reais, não aciona motor)</small><strong id="liveThrust">0%</strong></div><p id="liveFaultDetail" class="muted">Diagnóstico: —</p><small>O comando fica bloqueado se perder GPS, bússola ou filtro. Confirme os ajustes de orientação antes de ativar. Para rearmar após falha, desative e reative a âncora.</small><small>Verde: orientação; laranja: destino. Sensor horizontal. Declinação e alinhamento precisam ser validados; comandos apenas ilustrativos, sem motor.</small><div class="controls"><div class="signed-field"><label>Declinação (°)<input id="decl" type="number" min="-180" max="180" step="0.1" value="0"></label><button type="button" id="declSign" title="Trocar sinal" aria-label="Trocar sinal da declinação">±</button></div><div class="signed-field"><label>Alinhamento (°)<input id="mount" type="number" min="-360" max="360" step="0.1" value="0"></label><button type="button" id="mountSign" title="Trocar sinal" aria-label="Trocar sinal do alinhamento">±</button></div><button id="applyCompass">Aplicar e salvar ajustes</button></div><small id="alignmentState">Ajustes provisórios, não validados.</small><hr><h2>Calibração da bússola</h2><small>Gire o módulo horizontalmente, devagar, por duas voltas completas. Z é apenas diagnóstico; esta calibração corrige X/Y.</small><div class="controls"><button id="calStart">Iniciar calibração</button><button id="calEnd">Finalizar e salvar</button><button id="calCancel">Cancelar</button><button id="calReset">Restaurar original</button></div><p id="calState">—</p><p id="calMsg" class="warn"></p></section><section class="card"><h2>Âncora GPS real — monitoramento sem motores</h2><div class="controls"><label for="radius">Raio (m)</label><input id="radius" type="number" min="0.5" max="20" step="0.5" value="3"><button id="saveRadius">Salvar raio</button><small id="settingsState"></small><button id="lock" class="primary">GRAVAR ÂNCORA GPS</button><button id="unlock">DESATIVAR</button></div>
+<p>GPS real. HDOP máximo 2,5. Em caso de falha, desative e grave novamente. Propulsão sempre zero com a âncora gravada; mantenha M+ desconectado.</p>
+<div class="stat" style="border:1px solid #946c3a;margin:10px 0"><small class="tag">V7.17 · DIREÇÃO AUTOMÁTICA GPS · PROPULSÃO BLOQUEADA</small>
+<p id="gsState" class="warn" style="font-weight:700">Desarmada</p><p id="gsMsg" class="msg"></p><p id="lastStop" class="coord" style="color:#ffc466">Último motivo de parada: —</p><div class="coord" id="gsInfo">—</div>
+<label style="display:block;margin-top:8px"><input type="checkbox" id="gsSafe" style="width:auto"> Confirmo: propulsão fisicamente desconectada, cabos destorcidos, centro físico confirmado e corte de 12 V ao alcance</label>
+<div class="controls"><button id="gsArm" class="primary">ARMAR DIREÇÃO GPS</button><button id="gsOff" style="background:#a7333b;border-color:#e26c72;font-weight:700">DESARMAR</button></div>
+<div style="border-top:1px solid #946c3a;margin-top:10px;padding-top:10px"><small class="tag" style="color:#ff8a80">V7.18 · PROPULSÃO GPS EM PULSOS · HÉLICE GIRA</small>
+<p id="gpState" class="warn" style="font-weight:700">Desarmada</p><div class="coord" id="gpInfo">—</div>
+<label style="display:block;margin-top:8px"><input type="checkbox" id="gpSafe" style="width:auto"> Confirmo: hélice na água, ninguém a menos de 1 m da hélice, controle JFA na mão e corte de 12 V ao alcance</label>
+<div class="controls"><button id="gpArm" class="primary" style="background:#8a5a12;border-color:#ffc466">ARMAR PROPULSÃO GPS</button><button id="gpOff" style="background:#a7333b;border-color:#e26c72;font-weight:700">DESARMAR PROPULSÃO</button></div>
+<small>Requer a direção GPS armada. Pulso de 30% (até 5 m) a 50% (10 m ou mais) por 3 s (5 m ou mais), 2 s (3,5–5 m) ou 1,5 s (perto); não empurra se o caiaque já vem deslizando o bastante para chegar à âncora somente com correção ativa, fora do raio de saída e bico alinhado (inicia até 15°; entre 8° e 25° a direção corrige com pulsos curtos sem parar a hélice; acima de 25° a hélice para). Pausa de 2 s entre pulsos. Desarma sozinha após 30 pulsos no mesmo afastamento, se a distância crescer 3 m acima da menor distância após 8 s de hélice (a referência reinicia após 6 s sem pulso) ou a mais de 25 m. Qualquer botão do controle JFA desarma tudo.</small></div>
+<small>Somente gira a direção para apontar o bico à âncora quando a correção está ativa (erro acima de 10°, para em 5°, pausa de 2 s entre giros). Desarma com: DESARMAR, emergência, qualquer botão do controle, desativar âncora, falha de GPS/bússola, perda do centro físico, limite de giro ou painel sem comunicação por 1,2 s (tela apagada também para). Requer "Confirmar centro físico" antes de gravar a âncora.</small></div><div id="simstate" class="status">Inativa</div><p class="coord" id="anchor">Ponto: —</p>
+<div class="grid"><div class="stat"><small>Distância bruta</small><strong id="rawDist">—</strong></div><div class="stat"><small>Distância filtrada</small><strong id="filteredDist">—</strong></div><div class="stat"><small>Correções simuladas</small><strong id="corrections">0</strong></div><div class="stat"><small>Raio configurado</small><strong id="activeRadius">3,0 m</strong></div></div>
+<p class="muted">O gráfico registra até 120 leituras. A correção simulada começa após 3 leituras acima do raio e termina após 3 leituras abaixo de 83,3% do raio (2,5 m quando o raio é 3 m). Perda de sinal pausa a simulação.</p>
+<canvas id="plot"></canvas><div class="legend"><span style="color:#ffb86c">● Bruta</span><span style="color:#65d7c2">● Filtrada</span><span style="color:#8fa9e5">┄ Raio</span></div></section>
+</details>
+<section class="card" hidden><h2>Teste de precisão · 10 minutos</h2><div class="grid"><div class="stat"><small>Tempo</small><strong id="elapsed">00:00</strong></div><div class="stat"><small>Amostras</small><strong id="n">0/600</strong></div></div><div class="bar"><div id="progress"></div></div><div class="controls"><button id="start" class="primary">INICIAR TESTE</button><button id="stop">FINALIZAR TESTE</button><a id="csv" class="btn disabled" href="/csv">BAIXAR CSV</a></div>
+<div id="teststate" class="muted">Aguardando</div><div class="grid" style="margin-top:12px"><div class="stat"><small>Dispersão de 50%</small><strong id="p50">—</strong></div><div class="stat"><small>Dispersão de 95%</small><strong id="p95">—</strong></div><div class="stat"><small>Maior afastamento</small><strong id="max">—</strong></div><div class="stat"><small>HDOP médio</small><strong id="meanHdop">—</strong></div></div><p class="coord" id="center">Centro: —</p><small>CSV com coordenadas brutas, filtradas e estados da simulação. Baixe antes de iniciar outro teste ou desligar o ESP32.</small></section>
+<section class="card" hidden><h2>Registro de comandos · máximo 10 min</h2>
+<div class="grid"><div class="stat"><small>Tempo</small><strong id="diagTime">00:00</strong></div><div class="stat"><small>Amostras (1 por segundo)</small><strong id="diagCount">0/600</strong></div></div>
+<p id="diagState" class="muted">Aguardando</p>
+<div class="controls"><button id="diagStart" class="primary">INICIAR REGISTRO</button><button id="diagStop">FINALIZAR REGISTRO</button><a id="diagCSV" class="btn disabled" href="/diag/csv">BAIXAR CSV DE COMANDOS</a></div>
+<small>Funciona sem fix GPS, registra separadamente os comandos de GPS, simulador e controle JFA, causas atuais e travadas dos bloqueios, inclusive durante perda de sinal. O teste de precisão inicia e encerra este registro automaticamente. Baixe os dois arquivos ao finalizar. Cada linha é um instantâneo de 1 segundo, não um log de eventos instantâneos.</small></section>
+<div class="msg" id="msg"></div>
+</main><script>
+const $=id=>document.getElementById(id);
+let chart=[],lastSeq=-1,wasAnchored=false,initialized=false,busy=false;
+const fmt=(x,d=2,s='')=>x==null?'—':Number(x).toFixed(d).replace('.',',')+s;
+const coords=p=>p?p.map(v=>v.toFixed(8)).join(' / '):'—';
+function message(s){$('msg').textContent=s;$('gsMsg').textContent=s}
+async function fetchTimed(url,opts={}){
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),5000);
+ try{return await fetch(url,{...opts,signal:controller.signal})}
+ finally{clearTimeout(timeout)}
+}
+async function cmd(url){try{const r=await fetchTimed(url,{method:'POST'});if(!r.ok)throw Error(await r.text());message('');await poll();return true}catch(e){message('Erro: '+e.message);return false}}
+async function calCmd(path){try{const r=await fetchTimed(path,{method:'POST'});const t=await r.text();$('calMsg').textContent=r.ok?'Operação concluída':t;await poll()}catch(e){$('calMsg').textContent=e.message}}
+$('calStart').onclick=()=>calCmd('/cal/start');
+$('calEnd').onclick=()=>calCmd('/cal/end');
+$('calCancel').onclick=()=>calCmd('/cal/cancel');
+$('calReset').onclick=()=>{if(confirm('Restaurar calibração original?'))calCmd('/cal/reset')};
+$('applyCompass').onclick=()=>cmd('/compass?decl='+encodeURIComponent($('decl').value)+'&mount='+encodeURIComponent($('mount').value));
+$('applyWindow').onclick=()=>cmd('/filter?n='+encodeURIComponent($('window').value));
+$('saveRadius').onclick=()=>cmd('/radius?radius='+encodeURIComponent($('radius').value));
+$('lock').onclick=async()=>{chart=[];lastSeq=-1;await cmd('/anchor?radius='+encodeURIComponent($('radius').value))};
+$('unlock').onclick=()=>cmd('/release');
+$('gsArm').onclick=()=>{if(!$('gsSafe').checked){message('Marque a confirmação de segurança antes de armar.');return}$('gsSafe').checked=false;cmd('/gpssteer/arm?confirm=1')};
+$('gsOff').onclick=()=>cmd('/gpssteer/disarm');
+$('gpArm').onclick=()=>{if(!$('gpSafe').checked){message('Marque a confirmação de segurança da propulsão.');return}$('gpSafe').checked=false;cmd('/gpsprop/arm?confirm=1')};
+$('gpOff').onclick=()=>cmd('/gpsprop/disarm');
+$('manCapSave').onclick=()=>cmd('/manualcap?pct='+$('manCap').value);let manCapInit=false;
+window.prepSel=null;$('prepMode').onchange=()=>{if(window.prepSel!==null&&$('prepMode').value!==window.prepSel){$('prepNotice').textContent='MODO ALTERADO: toque PREPARAR de novo para valer. Ainda está em '+(window.prepSel==='hold'?'PRECISO':'ECONÔMICO')+'.';}else $('prepNotice').textContent='';};
+$('prepBtn').onclick=()=>{if(!$('prepCable').checked){message('Confirme cabos desenrolados e haste no centro.');$('prepNotice').textContent='Confirme cabos desenrolados e haste no centro.';return}const pr=$('prepProp').checked?1:0;const md=$('prepMode').value;if(md==='hold'&&!pr){message('Modo preciso precisa da propulsão permitida.');$('prepNotice').textContent='Modo preciso precisa da propulsão permitida.';return}$('prepCable').checked=false;cmd('/prepare?confirm=1&prop='+pr+'&mode='+md+'&min='+$('prepMin').value+'&gain='+$('prepGain').value+'&boost='+$('prepBoost').value)};
+$('start').onclick=()=>{if((!$('csv').classList.contains('disabled')||!$('diagCSV').classList.contains('disabled'))&&!confirm('Substituir os registros anteriores de precisão e comandos?'))return;cmd('/start')};
+$('diagStart').onclick=()=>{if(!$('diagCSV').classList.contains('disabled')&&!confirm('Substituir o registro anterior de comandos?'))return;cmd('/diag/start')};
+$('diagStop').onclick=()=>cmd('/diag/stop');
+for(const id of ['vEast','vNorth','decl','mount'])$(id+'Sign').onclick=()=>{
+ const el=$(id);if(el.disabled)return;
+ const v=Number(el.value);if(el.value.trim()===''||!Number.isFinite(v))return;
+ el.value=String(-v);
+};
+$('stop').onclick=()=>cmd('/stop');
+const decisionText=d=>{
+ if(!d)return 'Sem comando';
+ switch(d.state){
+ case 'BLOCKED':return 'BLOQUEADO — potência zero';
+ case 'OFF':return 'Inativo';
+ case 'WAIT':return 'Monitorando — sem correção';
+ case 'IN_RANGE':return 'Dentro do raio de saída — potência zero';
+ case 'RIGHT':return 'GIRAR À DIREITA '+fmt(Math.abs(d.error),1,'°');
+ case 'LEFT':return 'GIRAR À ESQUERDA '+fmt(Math.abs(d.error),1,'°');
+ case 'THRUST':return 'ALINHADO — empuxo simulado';
+ default:return 'Sem comando';
+ }
+};
+let vInitialized=false,vBusy=false,estopPending=false;
+async function vPost(path){
+ const r=await fetchTimed(path,{method:'POST',cache:'no-store'});
+ if(!r.ok)throw Error(await r.text());
+}
+function vInputPath(){
+ const inputs=['vEast','vNorth','vHeading'].map(id=>$(id));
+ if(inputs.some(el=>el.value.trim()===''||!el.checkValidity()))throw Error('Confira a posição (-15 a 15 m) e o rumo (0 a 360°).');
+ const p=new URLSearchParams({east:inputs[0].value,north:inputs[1].value,heading:inputs[2].value,gps:$('vGPS').checked?'1':'0',compass:$('vCompass').checked?'1':'0'});
+ return '/virtual/input?'+p;
+}
+async function vAction(action){
+ if(vBusy)return;vBusy=true;
+ try{
+ if(action==='start'||action==='apply')await vPost(vInputPath());
+ if(action==='start')await vPost('/virtual/start');
+ if(action==='stop')await vPost('/virtual/stop');
+ if(action==='rearm')await vPost('/virtual/rearm');
+ if(action==='reset')await vPost('/emergency/reset');
+ $('vMessage').textContent='Operação concluída';
+ }catch(e){$('vMessage').textContent='Erro: '+e.message}
+ finally{vBusy=false;await poll()}
+}
+$('vApply').onclick=()=>vAction('apply');
+$('vStart').onclick=()=>vAction('start');
+$('vStop').onclick=()=>vAction('stop');
+$('vRearm').onclick=()=>vAction('rearm');
+$('emergencyReset').onclick=()=>vAction('reset');
+$('emergencyStop').onclick=async()=>{
+ estopPending=true;
+ $('vCommand').textContent='Solicitando parada…';$('vThrust').textContent='—';$('vThrustBar').style.width='0%';
+ $('turnCommand').textContent='Solicitando parada…';$('liveThrust').textContent='—';$('irPower').textContent=$('irDirection').textContent='—';
+ try{await vPost('/emergency/stop');$('vMessage').textContent='Bloqueio solicitado ao ESP32; confira EN comandado e corte físico.';estopPending=false;}
+ catch(e){$('vMessage').textContent='Parada NÃO confirmada: '+e.message;}
+ await poll();
+};
+const causeNames=['GPS sem fix','Bússola indisponível','Filtro incompleto','Ajustes de orientação não aplicados','Calibração em andamento','Bússola sem atualização','Emergência'];
+function causeText(mask){return causeNames.filter((_,i)=>mask&(1<<i)).join(' / ')||'OK'}
+function faultDetail(current,latched,emergency,active){
+ return (active?'Condições':'Pré-requisitos')+': '+causeText(current)+(emergency?' · emergência ativa':'')+(latched?' · trava registrada: '+causeText(latched)+' · requer rearme':'');
+}
+const irLabels={NONE:'—',SPEED_UP:'Velocidade +',SPEED_DOWN:'Velocidade −',LEFT:'Esquerda',RIGHT:'Direita',PROP_TOGGLE:'Liga/desliga',ANCHOR:'Âncora',BOOST:'Boost'};
+function renderIR(s){
+ const ir=s.ir;
+ const b=s.bench, labels=["BLOQUEADO — aguarda soltura","PRONTO — propulsão desligada","AGUARDANDO SOLTURA","SAÍDA — esquerda","SAÍDA — direita","PROPULSÃO HABILITADA","FALHA — corte físico"];
+ $("benchState").textContent=b.ready?labels[b.mode]:"Indisponível — corte físico";
+ $("benchEN").textContent=b.en?"ALTO":"BAIXO";
+ $("benchPreset").textContent=Math.round(b.preset*100/255)+"% · "+b.preset+" (máx. 100%)";
+ $("benchDirPWM").textContent=b.pwm0+" / "+b.pwm1;
+ $("benchPropPWM").textContent=b.pwm4+" / "+b.pwm5;
+ $("benchRemaining").textContent=b.steerLimit?"Limite da direção: solte o botão":"—";
+ $("benchCount").textContent=b.count; $("benchLast").textContent=b.last?labels[b.last]+" · PWM "+b.lastDuty:"—";
+ $('irState').textContent=s.emergency?'BLOQUEADO — emergência':s.anchored?'GPS real — motores bloqueados':b.mode>=1&&b.mode<=5?'Modo manual (GPIO real)':'Manual bloqueado';
+ $('irState').className=s.emergency?'warn':'status';
+ $('irButton').textContent=irLabels[ir.button]||'—';$('irFrames').textContent=ir.frames;
+ $('irSpeed').textContent=Math.round(b.preset*100/255)+'%';
+ $('irPower').textContent=estopPending?'—':Math.round(b.pwm4*100/255)+'% (PWM '+b.pwm4+')';
+ $('irDirection').textContent=estopPending?'—':b.pwm0?'Direita':b.pwm1?'Esquerda':'Parada';
+ $('irBoost').textContent=b.boost?'Ligado':'Desligado';$('irNotice').textContent=ir.notice;
+}
+function renderVirtual(s){
+ const v=s.virtual,d=v.decision;
+ if(!vInitialized){$('vEast').value=v.east;$('vNorth').value=v.north;$('vHeading').value=v.heading;$('vGPS').checked=v.gpsOK;$('vCompass').checked=v.compassOK;vInitialized=true;}
+ $('emergencyState').textContent=s.emergency?'EMERGÊNCIA ATIVA — comandos bloqueados':estopPending?'Parada ainda não confirmada':'Emergência liberada — aguarde soltura do controle';
+ $('emergencyState').className=s.emergency||estopPending?'warn':'status';
+ if(s.emergency)estopPending=false;
+ $('emergencyReset').disabled=!s.emergency||s.anchored||v.running;
+ $('vStart').disabled=s.emergency;$('vStop').disabled=!v.running;$('vRearm').disabled=s.emergency||!v.running||!v.fault||!v.gpsOK||!v.compassOK;$('vApply').disabled=false;
+ $('vState').textContent=(v.fault?'Falha travada — restaure os sensores e rearme':!v.running?'Simulação manual inativa':v.active?'Correção ativa':'Monitorando')+' · GPS '+(v.gpsOK?'OK':'falhou')+' · bússola '+(v.compassOK?'OK':'falhou');
+ $('vState').className=v.fault||s.emergency?'warn':'status';
+ $('vPos').textContent=fmt(v.east,1)+' / '+fmt(v.north,1)+' m';
+ $('vDistance').textContent=fmt(v.gpsOK?v.distance:null,2,' m');
+ $('vHeadingOut').textContent=fmt(v.compassOK?v.heading:null,1,'°');$('vTarget').textContent=fmt(v.gpsOK?v.target:null,1,'°');$('vError').textContent=fmt(d.error,1,'°');
+ $('vCorrections').textContent=v.corrections;$('vPending').textContent=v.pending+'/3';$('vSteps').textContent=v.steps;
+ $('vFaultDetail').textContent=faultDetail(s.virtualReasons,s.virtualLatched,s.emergency,v.running);
+ $('liveFaultDetail').textContent=faultDetail(s.liveReasons,s.liveLatched,s.emergency,s.anchored);
+ $('vCommand').textContent=estopPending?'Parada não confirmada':decisionText(d);$('vCommand').className=d.state==='BLOCKED'||estopPending?'warn':'status';
+ $('vThrust').textContent=estopPending?'—':d.thrust+'%';$('vThrustBar').style.width=(estopPending?0:d.thrust)+'%';
+ const x=150+8.5*v.east,y=150-8.5*v.north;
+ $('vBoat').setAttribute('transform','translate('+x+' '+y+') rotate('+v.heading+')');
+ $('vBoat').style.opacity=v.gpsOK&&v.compassOK?'1':'.3';
+ $('vTargetLine').setAttribute('x1',x);$('vTargetLine').setAttribute('y1',y);
+ $('vTargetLine').style.visibility=v.gpsOK?'visible':'hidden';
+ const ld=s.liveDecision;
+ $('turnCommand').textContent=estopPending?'Parada não confirmada':s.liveFault&&!s.emergency?'BLOQUEADO — sinal/alinhamento; desative e reative a âncora após corrigir':decisionText(ld);
+ $('liveThrust').textContent=estopPending?'—':ld.thrust+'%';
+}
+function clearVirtualDisplay(){
+ $('emergencyState').textContent='Sem conexão — estado de parada desconhecido';$('emergencyState').className='warn';
+ $('vState').textContent='Sem comunicação com ESP32';$('vState').className='warn';
+ $('vCommand').textContent='Comando desconhecido';$('vThrust').textContent='—';$('vThrustBar').style.width='0%';
+ $('irState').textContent='Sem comunicação';$('irState').className='warn';$('irPower').textContent=$('irDirection').textContent='—';$('turnCommand').textContent='Sem comunicação';$('liveThrust').textContent='—';$('vFaultDetail').textContent=$('liveFaultDetail').textContent='Diagnóstico indisponível';$('diagState').textContent='Sem conexão';$('diagCSV').classList.add('disabled');$('diagStart').disabled=$('diagStop').disabled=true;
+ for(const id of ['vApply','vStart','vStop','vRearm','emergencyReset'])$(id).disabled=true;
+}
+
+function draw(radius) {
+ const canvas=$('plot'),w=Math.max(1,canvas.clientWidth),h=235,dpr=window.devicePixelRatio||1;
+ canvas.width=w*dpr;canvas.height=h*dpr;const c=canvas.getContext('2d');c.scale(dpr,dpr);c.clearRect(0,0,w,h);
+ let top=Math.max(1,radius*1.2,...chart.map(a=>Math.max(a[0]||0,a[1]||0)))*1.05;
+ let l=35,r=w-10,t=12,b=h-24;
+ const y=v=>b-(b-t)*v/top,x=i=>l+(r-l)*i/Math.max(1,chart.length-1);
+ c.font='11px system-ui';c.fillStyle='#a4b3c2';
+ for(let k=0;k<=4;k++){let v=top*k/4;c.strokeStyle='#344253';c.beginPath();c.moveTo(l,y(v));c.lineTo(r,y(v));c.stroke();c.fillText(v.toFixed(1),3,y(v)+4)}
+ c.setLineDash([5,4]);c.strokeStyle='#8fa9e5';c.beginPath();c.moveTo(l,y(radius));c.lineTo(r,y(radius));c.stroke();c.setLineDash([]);
+ [['#ffb86c',0],['#65d7c2',1]].forEach(([color,key])=>{c.strokeStyle=color;c.lineWidth=2;c.beginPath();let begun=false;chart.forEach((a,i)=>{if(a[key]==null){begun=false;return}if(!begun){c.moveTo(x(i),y(a[key]));begun=true}else c.lineTo(x(i),y(a[key]))});c.stroke()});
+ c.fillStyle='#a4b3c2';c.fillText('Mais antigas',l,h-6);c.fillText('Agora',r-35,h-6);
+}
+async function poll(){
+ if(busy)return;busy=true;
+ try{
+ const r=await fetchTimed('/status',{cache:'no-store'});if(!r.ok)throw Error('Sem conexão');const s=await r.json();
+ $('buildId').textContent=s.version+' · Build: '+s.buildId; $('settingsState').textContent=s.settingsSaved?'Configuração NVS disponível':'Configuração padrão'; $('saveRadius').disabled=s.anchored||s.testing||s.calibrating;
+ if(!initialized){$('window').value=s.window;$('radius').value=s.radius;$('decl').value=s.declination;$('mount').value=s.mountOffset;initialized=true}
+ $('fix').textContent=s.valid?'FIX válido':'Sem fix';$('fix').className=s.valid?'status':'warn';
+ $('raw').textContent=coords(s.raw);$('filtered').textContent=coords(s.filtered);$('sats').textContent=s.valid?s.sats:'—';$('hdop').textContent=fmt(s.hdop);$('speed').textContent=fmt(s.speed,2,' km/h');$('warm').textContent=s.warm+'/'+s.window;
+ $('applyCompass').disabled=s.anchored||s.testing; $('decl').disabled=s.anchored||s.testing; $('mount').disabled=s.anchored||s.testing;$('declSign').disabled=$('mountSign').disabled=s.anchored||s.testing; $('alignmentState').textContent=(s.alignmentSet?'Ajustes aplicados, ainda não validados':'Ajustes provisórios')+' · declinação '+fmt(s.declination,1,'°')+' · alinhamento '+fmt(s.mountOffset,1,'°')+(s.orientationSaved?' · valores salvos na NVS; confirme após reiniciar':' · orientação ainda não salva');
+ $('calStart').disabled=s.calibrating||s.anchored||s.testing||!s.compassOK;
+ $('calEnd').disabled=!s.calibrating||s.calN<100;$('calCancel').disabled=!s.calibrating;$('calReset').disabled=s.calibrating||s.anchored||s.testing;
+ $('calState').textContent=(s.calibrating?'Coletando':s.savedCal?'Calibração salva':'Calibração original')+' · amostras '+s.calN+' · amplitude X/Y/Z '+s.calSpan.join(' / ')+' · '+s.calStorage;
+ $('compassState').textContent=s.compassOK?'Bússola: leitura válida':'Bússola indisponível';$('compassState').className=s.compassOK?'status':'warn';
+ const cd=s.compassDiag;
+ $('compassRawDiag').textContent='X / Y / Z: '+(cd.xyz?cd.xyz.join(' / '):'—');
+ $('compassReadDiag').textContent='Tentativas: '+cd.attempts+' · leituras I2C: '+cd.reads+' · mudanças: '+cd.changes;
+ const reg=v=>v<0?'—':'0x'+v.toString(16).padStart(2,'0');
+ $('compassRegDiag').textContent='Status: '+reg(cd.status)+' · modo: '+reg(cd.mode)+' · idade: '+fmt(cd.age,0,' ms');
+ $('compassChangeDiag').textContent=cd.sameMs==null?'Aguardando dados':cd.sameMs>=3000?'X/Y/Z iguais há '+fmt(cd.sameMs/1000,1,' s')+' — gire a placa para conferir.':'X/Y/Z alterados há '+fmt(cd.sameMs/1000,1,' s');
+ $('compassChangeDiag').className=cd.sameMs>=3000?'warn':'muted';
+ for(const id of ['magnetic','heading','target','turnError'])$(id).textContent=fmt(s[id],1,'°');
+ for(const [id,val] of [['needle',s.heading],['targetNeedle',s.target]]){ $(id).style.visibility=val==null?'hidden':'visible';$(id).setAttribute('transform','rotate('+(val||0)+' 110 110)'); }
+ renderVirtual(s);renderIR(s);
+ $('gpsPreview').textContent=s.gpsMagTarget==null?'GPS: sem correcao valida':'GPS: alvo magnetico '+Number(s.gpsMagTarget).toFixed(1)+'° (somente previa)';
+ $('mode').textContent='Modo: '+(s.moving?'MOVIMENTO':'PARADO')+' · '+s.activeWindow+' leituras'; $('applyWindow').disabled=s.anchored;$('window').disabled=s.anchored;$('radius').disabled=s.anchored;
+ $('lock').disabled=!s.valid||s.warm<s.window||s.anchored||s.emergency||!s.compassOK||!s.alignmentSet;$('unlock').disabled=!s.anchored;
+ {if(window.lsbUpdate)window.lsbUpdate(s);const g=s.gpsSteer;$('gsState').textContent=(g.armed?(g.turning?'GIRANDO — ':'ARMADA — '):'')+(g.phoneFree?'[sem celular] ':'')+g.msg;$('gsState').className=g.armed?'status':'warn';
+ $('gsInfo').textContent='Centro: '+(g.ref?'confirmado':'NÃO confirmado')+' · giro acumulado '+fmt(g.accum,1,'°')+' (limite ±510°) · alvo magnético '+fmt(g.magTarget,1,'°')+' · saída '+(g.steer==4?'DIREITA':g.steer==3?'ESQUERDA':'parada')+' · IR ignorado: '+g.irIgnored;
+ $('gsArm').disabled=g.armed||!s.anchored||s.emergency;$('gsOff').disabled=!g.armed;
+ window.prepSel=g.prepared&&g.remoteProp?(g.holdSel?'hold':'pulse'):null;if(!window.prepInit&&window.prepSel){$('prepMode').value=window.prepSel;window.prepInit=true;}$('prepState').textContent=g.prepared?('PREPARADO — controle arma '+(g.remoteProp?(g.holdSel?'modo PRECISO (mín. '+g.holdMin+'%, força '+(g.holdGain<0.9?'suave':g.holdGain>1.2?'firme':'normal')+')':'direção + propulsão (econômico)'):'somente direção')):'Não preparado';$('prepState').className=g.prepared?'status':'warn';
+ $('prepNotice').textContent='Controle: '+g.irNotice+(g.phoneFree?' · MODO SEM CELULAR ATIVO':'');$('prepBtn').disabled=s.anchored;
+ $('gpState').textContent=(g.propOn?'HÉLICE LIGADA — ':g.propArmed?'ARMADA — ':'')+g.propMsg;$('gpState').className=g.propOn?'warn':g.propArmed?'status':'warn';
+ $('manCapState').textContent='Limite atual: '+g.manCap+'%';if(!manCapInit&&g.manCap){$('manCap').value=String(g.manCap>=100?100:g.manCap>=90?90:85);manCapInit=true;}
+ $('gpInfo').textContent=g.hold?('PRECISO · distância '+fmt(g.holdD,1,' m')+' · velocidade '+fmt(g.holdV,2,' m/s')+' · empurrão '+fmt(g.holdU,2,'')+' · correnteza aprendida '+fmt(g.holdI,2,'')+' · direção do empurrão '+fmt(g.holdAim,0,'°')+' · potência '+Math.round(g.duty*100/255)+'% · limite '+g.holdCap+'%'+(g.holdBoost?' (reforço até 70%)':' (sem reforço)')+' · reorientações: '+g.holdReaims+' · acionamentos: '+g.pulsesTotal):('Pulsos neste afastamento: '+g.pulses+'/30 · hélice: '+g.thrustS+' s · deslize previsto: '+fmt(g.coast,1,' m')+' · total: '+g.pulsesTotal+' · potência aplicada: '+Math.round(g.duty*100/255)+'% (30% até 5 m, até 50% a 10 m)');
+ $('lastStop').textContent='Último motivo de parada: '+g.lastStop+(g.lastStopAge?' (há '+g.lastStopAge+' s)':'')+(g.holdAuto?' · ECONÔMICO PASSOU PARA PRECISO':'')+(g.grace?' · armado em movimento: travas aguardam '+g.grace+' s':'')+(g.bootInfo?' · '+g.bootInfo:'');
+ $('gpArm').disabled=g.propArmed||!g.armed;$('gpOff').disabled=!g.propArmed&&!g.propOn;}
+ $('anchor').textContent='Ponto: '+coords(s.anchor);$('rawDist').textContent=fmt(s.rawDist,2,' m');$('filteredDist').textContent=fmt(s.filteredDist,2,' m');$('corrections').textContent=s.corrections;$('activeRadius').textContent=fmt(s.radius,1,' m');
+ $('simstate').textContent=!s.anchored?'Inativa':s.emergency||s.liveLatched?'BLOQUEADO — desative e rearme':!s.valid||s.warm<s.window?'Pausada: GPS/filtro indisponível':s.simulated?'Fora do raio — correção solicitada (sem motores)':'Monitorando — sem correção';
+ $('simstate').className=s.simulated||s.anchored&&!s.valid?'warn':'status';
+ if(s.anchored){if(!wasAnchored){chart=[];lastSeq=-1}if(s.seq!==lastSeq){chart.push([s.rawDist,s.filteredDist]);if(chart.length>120)chart.shift();lastSeq=s.seq}}
+ else if(wasAnchored){chart=[];lastSeq=-1}
+ wasAnchored=s.anchored;draw(s.radius);
+ $('lock').disabled=$('lock').disabled||s.calibrating||s.emergency; $('start').disabled=s.calibrating||s.testing||s.diagRunning||!s.valid;$('stop').disabled=!s.testing;$('csv').classList.toggle('disabled',s.testing||!s.finished||!s.n);
+ let t=Math.floor(s.elapsed/1000);$('elapsed').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');$('n').textContent=s.n+'/600';$('progress').style.width=Math.min(100,s.elapsed/6000)+'%';
+ let dt=Math.floor(s.diagElapsed/1000);$('diagTime').textContent=String(Math.floor(dt/60)).padStart(2,'0')+':'+String(dt%60).padStart(2,'0');$('diagCount').textContent=s.diagN+'/600';
+ $('diagState').textContent=s.diagRunning?(s.diagCoupled?'Gravando junto com o teste GPS':'Gravando independentemente'):s.diagFinished?'Registro finalizado':'Aguardando início';
+ $('diagStart').disabled=s.diagRunning||s.testing;$('diagStop').disabled=!s.diagRunning||s.diagCoupled;$('diagCSV').classList.toggle('disabled',s.diagRunning||!s.diagFinished||!s.diagN);
+ $('teststate').textContent=s.testing?'Gravando leituras válidas…':s.finished?'Teste finalizado':'Aguardando início';
+ for(const id of ['p50','p95','max'])$(id).textContent=fmt(s[id],3,' m');$('meanHdop').textContent=fmt(s.meanHdop);$('center').textContent='Centro: '+coords(s.center);
+ }catch(e){for(const id of ['benchEN','benchPreset','benchDirPWM','benchPropPWM','benchRemaining'])$(id).textContent='—';$('benchState').textContent='SEM COMUNICAÇÃO — corte físico se necessário';$('compassState').textContent='Sem comunicação — dados anteriores';$('compassState').className='warn';$('compassChangeDiag').textContent='Sem atualização da página';$('fix').textContent='Sem conexão';$('fix').className='warn';$('simstate').textContent='Sem comunicação com o ESP32';$('simstate').className='warn';for(const id of ['lock','unlock','start','stop','applyWindow','gsArm','gpArm'])$(id).disabled=true;$('gpState').textContent='Sem comunicação — propulsão para sozinha em 1,2 s';$('gsState').textContent='Sem comunicação — direção para sozinha em 1,2 s';$('gsState').className='warn';clearVirtualDisplay()}
+ finally{busy=false}
+}
+poll();setInterval(poll,1000);
+</script><script>(()=>{const q=id=>document.getElementById(id);let hold=null,last=0,init=false;
+const T=id=>{const e=q(id);return e?e.textContent:'—'};
+async function vb(id,act){try{await fetch('/vbtn?id='+id+'&act='+act,{method:'POST'})}catch(e){}}
+document.querySelectorAll('.vb').forEach(b=>{const id=+b.dataset.id;
+ const down=e=>{e.preventDefault();b.classList.add('on');if(navigator.vibrate)navigator.vibrate(15);vb(id,'down');if(id<=4){clearInterval(hold);hold=setInterval(()=>vb(id,'hold'),200);}};
+ const up=()=>{if(!b.classList.contains('on'))return;b.classList.remove('on');if(id<=4){clearInterval(hold);hold=null;vb(id,'up');}};
+ b.addEventListener('pointerdown',down);['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,up));b.addEventListener('contextmenu',e=>e.preventDefault());});
+q('wBtn').onclick=async()=>{const k=window.wKeep?0:1;if(!confirm((k?'Ligar':'Desligar')+' o modo e reiniciar o barco agora? Depois reconecte no Wi-Fi LSBoat.'))return;try{await fetch('/wifimode?keep='+k,{method:'POST'});q('wState').textContent='Reiniciando… reconecte no Wi-Fi LSBoat';}catch(e){}};
+q('mSave').onclick=async()=>{try{const r=await fetch('/mansteer?pct='+q('mDir').value+'&mount='+q('mMount').value,{method:'POST'});q('mState').textContent=r.ok?'Salvo ✓':'Erro: '+await r.text();}catch(e){q('mState').textContent='Sem conexão'}};
+setInterval(()=>{if(Date.now()-last>3500){q('hero').className='hero off';q('cMode').textContent='Sem conexão';q('cStatus').textContent='Reconectando ao barco…';q('cConn').textContent='sem conexão';q('cConn').parentElement.className='conn bad';}},1000);
+let rPts=[],rVer=-1;
+async function rPost(u){try{const r=await fetch(u,{method:'POST'});if(!r.ok)alert(await r.text());}catch(e){alert('Sem conexão')}}
+q('rRec').onclick=()=>rPost('/route/rec?on='+(window.rRecOn?'0':'1'));
+q('rGo').onclick=()=>rPost('/route/go?duty='+q('rDuty').value+'&end='+q('rEnd').value);
+try{const d=localStorage.getItem('rDuty'),e=localStorage.getItem('rEnd');if(d)q('rDuty').value=d;if(e)q('rEnd').value=e;}catch(e){}
+q('rDuty').onchange=()=>{try{localStorage.setItem('rDuty',q('rDuty').value)}catch(e){}};q('rEnd').onchange=()=>{try{localStorage.setItem('rEnd',q('rEnd').value)}catch(e){}};
+q('rClr').onclick=()=>{if(confirm('Apagar a rota gravada?'))rPost('/route/clear');};
+async function rLoad(){try{const r=await fetch('/route/pts');const j=await r.json();rPts=j.pts||[];}catch(e){}}
+function rDraw(g){const c=q('rMap'),x=c.getContext('2d'),W=c.width,H=c.height;x.clearRect(0,0,W,H);
+ const pts=rPts.slice();const me=(g.rX!=null&&g.rY!=null)?[g.rX,g.rY]:null;const all=me?pts.concat([me]):pts;
+ x.strokeStyle='#1c2a37';x.lineWidth=1;for(let i=1;i<6;i++){x.beginPath();x.moveTo(i*W/6,0);x.lineTo(i*W/6,H);x.stroke();}for(let i=1;i<4;i++){x.beginPath();x.moveTo(0,i*H/4);x.lineTo(W,i*H/4);x.stroke();}
+ if(!all.length){x.fillStyle='#7f97ab';x.font='16px system-ui';x.textAlign='center';x.fillText('Nenhuma rota gravada',W/2,H/2);return;}
+ let a=Math.min(...all.map(p=>p[0])),b=Math.max(...all.map(p=>p[0])),c2=Math.min(...all.map(p=>p[1])),d=Math.max(...all.map(p=>p[1]));
+ const span=Math.max(b-a,d-c2,20),sc=Math.min((W-40)/span,(H-40)/span),cx=(a+b)/2,cy=(c2+d)/2;
+ const P=p=>[W/2+(p[0]-cx)*sc,H/2-(p[1]-cy)*sc];
+ if(pts.length>1){x.strokeStyle='#58b7ff';x.lineWidth=3;x.lineJoin='round';x.beginPath();pts.forEach((p,i)=>{const[u,v]=P(p);i?x.lineTo(u,v):x.moveTo(u,v);});x.stroke();
+  if(g.rActive&&pts[g.rIdx]){const[u,v]=P(pts[g.rIdx]);x.strokeStyle='#ffcf6e';x.lineWidth=3;x.beginPath();x.arc(u,v,9,0,7);x.stroke();}
+  const[s0,s1]=P(pts[0]);x.fillStyle='#3fdc9b';x.beginPath();x.arc(s0,s1,6,0,7);x.fill();
+  const[e0,e1]=P(pts[pts.length-1]);x.fillStyle='#ff5d6c';x.beginPath();x.arc(e0,e1,6,0,7);x.fill();}
+ if(me){const[u,v]=P(me);x.fillStyle='#fff';x.strokeStyle='#0b1219';x.lineWidth=3;x.beginPath();x.arc(u,v,7,0,7);x.fill();x.stroke();}
+ x.fillStyle='#7f97ab';x.font='12px system-ui';x.textAlign='left';x.fillText(Math.round(span)+' m',8,H-8);}
+let gMaxV=0,gShown=0;
+function gaugeSet(v){v=Math.max(0,Math.min(10,v));gShown+=(v-gShown)*0.6;const a=-90+gShown*18;
+ q('gNeedle').setAttribute('transform','rotate('+a.toFixed(1)+' 150 150)');q('gArc').setAttribute('stroke-dasharray',(gShown*10).toFixed(1)+' 100');}
+window.lsbUpdate=s=>{last=Date.now();const g=s.gpsSteer||{};
+ {const sp=(s.valid&&s.speed!=null)?(s.speed<0.4?0:s.speed):null;
+  if(sp==null){q('gVal').textContent='—';q('gNote').textContent='sem GPS';gaugeSet(0);}
+  else{gaugeSet(sp);q('gVal').textContent=sp.toFixed(1);if(sp>gMaxV){gMaxV=sp;q('gMax').textContent=gMaxV.toFixed(1);}q('gNote').textContent=sp>10?'acima de 10 km/h':'GPS';}}
+ if(g.rVer!==rVer){rVer=g.rVer;rLoad().then(()=>rDraw(g));}else rDraw(g);
+ window.rRecOn=!!g.rRec;q('rRec').textContent=g.rRec?'■ Parar gravação ('+g.rN+' pontos)':'● Gravar rota';q('rRec').className=g.rRec?'estop wide':'wide';
+ q('rState').textContent=g.rRec?'Gravando… '+g.rN+' pontos · '+g.rLen+' m':(g.rActive?'Seguindo: ponto '+(g.rIdx+1)+' de '+g.rN+(g.rD!=null?' · '+Number(g.rD).toFixed(0)+' m até o próximo':'')+(g.rLaps?' · volta '+(g.rLaps+1):''):(g.rN?('Rota salva: '+g.rN+' pontos · '+g.rLen+' m'):'Nenhuma rota gravada'));
+ q('rGo').disabled=!g.rN||g.rRec||g.anchored;q('rRec').disabled=!!g.anchored&&!g.rRec;q('rClr').disabled=!g.rN||g.rActive;q('cConn').textContent='conectado';q('cConn').parentElement.className='conn ok';
+ if(!init&&g.manDir){const opts=[...q('mDir').options].map(o=>+o.value);const best=opts.reduce((a,b)=>Math.abs(b-g.manDir)<Math.abs(a-g.manDir)?b:a);q('mDir').value=String(best);q('mMount').value=g.popa?'popa':'proa';init=true;}
+ q('mState').textContent='Atual: '+g.manDir+'% · '+(g.popa?'popa':'proa');
+ q('wState').textContent=g.wifiKeep?'Ligado: dados móveis mantidos':'Desligado (padrão)';q('wBtn').textContent=g.wifiKeep?'Desligar':'Ligar';window.wKeep=!!g.wifiKeep;
+ let cls,mode,title;
+ if(s.emergency){cls='emg';mode='Parada de emergência';title='Saídas bloqueadas';}
+ else if(!g.prepared){cls='off';mode='Não pronto';title='Abra “Recentrar” em Segurança';}
+ else if(g.rActive){cls='anc';mode='Seguindo rota'+(g.rPause?' · pausada':'');title='Ponto '+(g.rIdx+1)+' de '+g.rN+(g.rD!=null?' · '+Number(g.rD).toFixed(0)+' m':'');}
+ else if(g.armed&&g.propArmed){cls='anc';mode=g.rSusp?'Âncora · rota pausada':'Âncora armada';title=(g.holdD!=null?Number(g.holdD).toFixed(1)+' m do ponto':'Segurando o ponto');}
+ else if(g.anchored){cls='anc';mode='Âncora';title='Encerrando…';}
+ else{cls='man';mode='Manual';title=T('irPower')==='0%'?'Pronto — hélice parada':'Hélice em '+T('irPower');}
+ q('hero').className='hero '+cls;q('cMode').textContent=mode;q('cStatus').textContent=title;
+ const anc=cls==='anc';if(g.rRec)q('cMode').textContent=mode+' · gravando rota';
+ q('kSpeed').textContent=g.rActive?(g.rBoost?'BOOST':g.rDuty+'%'):anc?'auto':T('irSpeed');
+ q('kProp').textContent=anc?(g.propOn?Math.round((g.duty||0)*100/255)+'%':'0%'):(T('irBoost')!=='Desligado'&&T('irBoost')!=='—'?'BOOST':T('irPower'));
+ q('kDir').textContent=anc?'auto':(T('irDirection')==='Parada'?'—':T('irDirection'));
+ q('kGps').textContent=s.valid?((s.sats||'')+' sat'):'sem sinal';
+ const info=[];if(g.irNotice)info.push(g.irNotice);if(g.lastStop&&g.lastStop!=='Nenhuma')info.push('Última parada: '+g.lastStop);
+ q('cInfo').textContent=info.join(' · ')||'—';};
+})();</script>
+<script>
+(function(){const tabs=[...document.querySelectorAll('.tab')];
+function show(n){if(!document.getElementById('pg-'+n))n='ctl';
+ document.querySelectorAll('.pg').forEach(e=>e.classList.toggle('on',e.id==='pg-'+n));
+ tabs.forEach(t=>t.classList.toggle('on',t.dataset.p===n));
+ try{history.replaceState(null,'','#'+n)}catch(e){}}
+tabs.forEach(t=>t.onclick=()=>show(t.dataset.p));
+show((location.hash||'#ctl').slice(1));
+document.getElementById('topStop').onclick=()=>{const b=document.getElementById('emergencyStop');if(b&&!b.disabled)b.click();};
+document.getElementById('gReset').onclick=()=>{try{gMaxV=0}catch(e){};const m=document.getElementById('gMax');if(m)m.textContent='0.0';document.getElementById('sMax').textContent='0.0';};
+setInterval(()=>{const c=(a,b)=>{const x=document.getElementById(a),y=document.getElementById(b);if(x&&y)y.textContent=x.textContent};
+ c('kSpeed','sPow');c('kGps','sGps');c('gMax','sMax');},300);
+})();
+</script>
+</body></html>
