@@ -60,6 +60,8 @@ document.addEventListener('DOMContentLoaded',()=>{
 .lsbb p{color:#9fb4c6;max-width:320px;line-height:1.45}
 .lsbb button{margin-top:16px;padding:16px 26px;border-radius:16px;border:1px solid #2bb79f;background:linear-gradient(180deg,#1f9b86,#167a6a);color:#fff;font:800 17px system-ui}
 .lsbb.reconn button,.lsbb.skip button{margin:0;padding:8px 12px;font-size:13px}.lsbb.conn button,.lsbb.nobt button:not(.sk){display:none}
+html[data-ble=skip] main,html[data-ble=reconn] main{padding-top:58px}
+html.lsbmap .lsbb.skip,html.lsbmap .lsbb.reconn{display:none}
 #lsbMap{position:fixed;inset:0;z-index:9000;border:0;width:100%;height:100%;background:#0b1219}`;
  document.head.appendChild(st_);
  const b=document.createElement('div');b.id='lsbBle';b.className='lsbb off';b.innerHTML='<div class="lg">LSBoat</div><h3></h3><p></p><button type="button">Conectar</button><button type="button" class="sk">Ver o app sem conectar</button>';
@@ -72,6 +74,6 @@ document.addEventListener('DOMContentLoaded',()=>{
  },true);
  auto();
 });
-L.openMap=function(){if(document.getElementById('lsbMap'))return;const f=document.createElement('iframe');f.id='lsbMap';f.src='mapa.html';document.body.appendChild(f);};
-window.lsbCloseMap=function(){const f=document.getElementById('lsbMap');if(f)f.remove();};
+L.openMap=function(){if(document.getElementById('lsbMap'))return;const f=document.createElement('iframe');f.id='lsbMap';f.src='mapa.html';document.body.appendChild(f);document.documentElement.classList.add('lsbmap');};
+window.lsbCloseMap=function(){const f=document.getElementById('lsbMap');if(f)f.remove();document.documentElement.classList.remove('lsbmap');};
 })();
